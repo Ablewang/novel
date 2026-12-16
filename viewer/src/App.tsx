@@ -331,38 +331,38 @@ function StoryPanel() {
       {/* 英雄区 */}
       <div className="story-hero-single">
         <div className="story-hero-eyebrow">归墟 · 第一部</div>
-        <h1 className="story-hero-title">这个世界里，能量决定你能做什么。</h1>
-        <p className="story-hero-sub">能量存在于空间之中，可以被吸收、精炼、积累。积累到一定量级，能力随之改变——感知范围、外放距离、能精细控制的对象数量。阶位不是称号，是你真实能做到的事的边界。</p>
+        <h1 className="story-hero-title">十八岁那年，他在归墟测出了百年未见的数据。</h1>
+        <p className="story-hero-sub">这个世界靠能量运转。吸收、精炼、积累，肉身与意识被一点一点改造——神决定吸收的速度与质量，气决定阶位与战力，体决定你能装下多少。三元循环，三重九阶，每一阶都是一次质变。阶位不是称号，是你能看见什么、够到什么、让谁听你说话。</p>
       </div>
 
       {/* 三元体系 */}
       <div className="story-system-row">
         <div className="story-system-card">
           <div className="story-system-icon">神</div>
-          <div className="story-system-name">感知与控制</div>
-          <div className="story-system-desc">决定你能感知到多远、连接多少对象、同步的稳定程度。神弱，远处的东西你碰不到。</div>
+          <div className="story-system-name">吸收 · 感知 · 控制</div>
+          <div className="story-system-desc">决定吸收能量的速度与质量，也决定你感知多远、控制多准。神弱，高等级能量碰不到。</div>
         </div>
         <div className="story-system-card">
           <div className="story-system-icon">体</div>
-          <div className="story-system-name">容量与承载</div>
-          <div className="story-system-desc">决定你能同时承载多大的负荷、持续多久不过载。体弱，能量撑不住就散。</div>
+          <div className="story-system-name">容器 · 承载 · 恢复</div>
+          <div className="story-system-desc">决定能装多少能量、能扛多大负荷、受伤后回得多快。被能量改造后才扩容。</div>
         </div>
         <div className="story-system-card">
           <div className="story-system-icon">气</div>
-          <div className="story-system-name">积累与输出</div>
-          <div className="story-system-desc">决定你储了多少能量、精纯度多高、实际能输出多少。气薄，做事底气不足。</div>
+          <div className="story-system-name">积累 · 精纯 · 输出</div>
+          <div className="story-system-desc">体内积累的能量，直接决定阶位与战力。气足，才打得出去。</div>
         </div>
       </div>
 
       {/* 九阶说明 */}
       <div className="story-tiers">
         {[
-          { tier: '一阶', name: '感知', desc: '辨认自身通道、感知微弱同源回应。苏木月一用这个辨出母亲可能还活着。' },
-          { tier: '二阶', name: '内转', desc: '稳定内部循环，协作保护窄段通道。月二在城区救援里用这个。' },
-          { tier: '三阶', name: '筑体', desc: '可靠承载双向回应，勘路修索，连续负荷不垮。月三至四打开行动范围。' },
-          { tier: '四阶', name: '外放', desc: '控制离体作用，外放配合锚索分点。月五至六推动雾汀撤离工程。' },
-          { tier: '五阶', name: '凝形', desc: '稳定外化结构，短时导引。月七靠这个配合人工索具复开边站。' },
-          { tier: '六阶', name: '御物', desc: '精细多对象控制，支持核心维护。月八识破追踪、接回中继，月九执行母亲退出工程。' },
+          { tier: '一阶', name: '感知', desc: '建立能量感知，辨认通道与微弱同源反应。苏木月一在觉醒石上测出异常，并辨出母亲那条旧连接的回应。' },
+          { tier: '二阶', name: '内转', desc: '能量在体内稳定循环，短时强化自身。月二城区重叠，配设备护住一段窄通道，从失序体里把人救出来。' },
+          { tier: '三阶', name: '筑体', desc: '肉身第一次扩容。月三鸣骨矿廊塌方与失序生物，靠身体硬扛着救出失联队；月四昆仑节点前，一指定出其位。' },
+          { tier: '四阶', name: '外放', desc: '能量第一次离体作用。月五至六雾汀撤离，外放配合锚索分点固定，边护送边撤架。' },
+          { tier: '五阶', name: '凝形', desc: '外化成稳定结构。月七边站正面被封，他凝形短时导引，把备用模块一批批绕运到背侧复装。' },
+          { tier: '六阶', name: '御物', desc: '精细操控多个对象。月八撤空旧端、接回公共中继；月九决战里短暂张开第一道场域，触到七阶。' },
         ].map(t => (
           <div key={t.tier} className="story-tier-row">
             <div className="story-tier-badge">{t.tier}</div>
@@ -374,7 +374,7 @@ function StoryPanel() {
 
       {/* 过渡 */}
       <div className="story-bridge">
-        <p>苏木的母亲以人体为接口，承载着一套持续运转的能量结构。她不能停——停了，负荷会一次性压垮。退出通道被人为封锁十三年。要换下她，必须先建材料冗余，把她顶着的东西转移出去，然后一段一段解除绑定。这套工程，需要六阶才能执行。苏木月一是一阶。</p>
+        <p>同一天，一条十二年前就该断掉的旧连接开始响应。<br />他的养母木向岚，被宣布死亡十二年，还活着——被锁在昆仑节点上，当成人形接口顶着一整套停不下来的负荷运转。要救她，先把她的位置接过来；要做到这一步，得先强到能撬开那个节点。</p>
       </div>
 
       {/* 主内容 */}
@@ -382,38 +382,38 @@ function StoryPanel() {
 
         <div className="story-worlds">
           <div className="story-world-card">
-            <p className="story-world-label story-world-label-real">蓝星 · 现实</p>
-            <p className="story-world-title">查案 · 救母 · 能量工程</p>
-            <p className="story-world-desc">临江市家庭旧案，父亲被杀，母亲木向岚以人体为接口被困昆仑节点十三年。退出需要分散载体、联合模型和旧认证——每一项都和阶位直接挂钩。国家、军方、学府都参与其中，但核心操作必须由苏木本人完成。</p>
+            <p className="story-world-label story-world-label-real">蓝星 · 2047</p>
+            <p className="story-world-title">成年认证 · 家族旧案 · 归航计划</p>
+            <p className="story-world-desc">归墟公开接入第十八年。修炼者成为新的精英阶层：学府、世家、军方、宗门都在抢人。父亲苏正淮十二年前被杀，母亲木向岚被锁进昆仑节点；顾衡带着归航计划要把蓝星提前并入归墟——他八阶法域，手下有人有资源，也有实力。</p>
           </div>
           <div className="story-world-card">
-            <p className="story-world-label story-world-label-other">澄岚 · 异世界</p>
-            <p className="story-world-title">修炼 · 勘路 · 真实地方</p>
-            <p className="story-world-desc">银河承接大陆，东南角初渡六区约十二万平方公里、一百五十万真实居民。意识通道进去形成临时物质身体，死了有代价。苏木在这里完成一阶到六阶的积累——修索、勘图、工坊手艺、护送矿工，同时推进救母所需的每一步工程条件。</p>
+            <p className="story-world-label story-world-label-other">归墟 · 澄岚</p>
+            <p className="story-world-title">三重九阶 · 十二城国 · 十六门派</p>
+            <p className="story-world-desc">真实的异世界，一亿年修炼文明：三万亿平方公里、万亿级居民、十二城国、十六门派、二十处试炼、四十四处福地秘境绝地。蓝星人眼里的"初渡六区"只是接入点旁一小片地方。苏木九个月从一阶打到六阶，靠的是主宰血脉与太初晶——万代难遇的觉醒，也是他最大的秘密。</p>
           </div>
         </div>
 
         <div className="story-pull">
           <p className="story-pull-label">月七：顾衡提出永久置换</p>
           <p className="story-pull-text">
-            顾衡是归航计划负责人，高阶修炼者，技术能力真实。他提出让苏木永久接替母亲的位置——方案<em>技术上完全有效</em>，是当时最快的办法。他还有一张牌：旧绑定没有解除，他可以不经母亲同意强制交接。<br /><br />
-            母亲拒绝配合。苏木拒绝交出旧认证。他选择用更慢、代价更大的方式，把她换下来。
+            让苏木永久接替母亲的位置，交出旧认证。方案<em>技术上有效</em>，是当时最快的救母办法；顾衡八阶法域，还有旧绑定可以绕过母亲的意愿强制交接。<br /><br />
+            母亲拒绝配合。苏木拒绝交出旧认证。他选了更慢、更难的那条路——用五阶凝形、自己勘的路和身边人的配合，把顾衡封死的边站从背侧打穿。
           </p>
         </div>
 
         <div className="story-section">
-          <h2 className="story-q">九个月里他做了什么？</h2>
-          <p>月七，顾衡封住边站正面入口，切断物流通路。苏木和地方人员拆了封锁模块，沿月三自己勘出的检修路，用人工索具承重，从背侧把整套装置绕运进去，重新装压测接续必要回传。五阶能力只够短时导引，他就做短时导引。边站复开，顾衡改调外部中继。</p>
-          <p>月八，外部代理轮切中继，链路接不回来。苏木识出追踪方式，以个人端空载试接，撤掉旧端，把接点换到公共端。六阶够精细控制这个操作。连续时序拿回来了。</p>
-          <p>月九，他永久关掉个人高效收益支路，把材料和锁能转成公共冗余，压测通过后，一段一段把母亲从接口上换下来。这件事做完，她才能真正离开。</p>
+          <h2 className="story-q">变强，是每一步剧情的前提</h2>
+          <p>一阶只能看见能量流向，四阶才能把能量放出去，六阶才能同时控制多个接点，七阶才摸得到领域。苏木每一阶的突破，都直接换来的下一段能站上去的战场。</p>
+          <p>月三，他在鸣骨矿廊硬扛塌方与失序生物，靠三阶筑体把失联矿工带出来。月七，边站被八阶的顾衡封死正面，他绕开正面，用五阶凝形一点点把模块运到背侧复装。月八，六阶御物，他在空档撤空旧端、接回公共中继。月九，双线决战——他的第一道场域在关键时刻张开，压住守成派长老和节点守卫，母亲离开接口。</p>
+          <p>他是主宰血脉。九个月走完别人几年的路。同辈还在二阶、三阶，他已经是能正面改写一场战局的六阶。只是越强越危险——血脉特征越明显，被不该知道的人看见的可能越大。</p>
         </div>
 
         <div className="story-pull story-pull-warm">
           <p className="story-pull-label">真实的代价</p>
           <p className="story-pull-text">
-            月五，苏木把答应给矿工的物资先挪给母亲做试验。母亲情况确实好转，程序完全合法。<br />
+            月五，他把答应给矿工的锚材先挪给母亲做试验。母亲确实好转了。<br />
             矿工错过了季节。<em>赔钱解决不了季节。</em>程野的担保信用一起砸了。<br />
-            雾汀老匠林老存了三十年的铸模具，因为撤离时序被压缩，永远留在了废墟里。
+            雾汀老匠林老存了三十年的铸模具，永远留在了废墟里。
           </p>
         </div>
 
@@ -421,10 +421,10 @@ function StoryPanel() {
 
         <div className="story-chars">
           {[
-            { name: '苏木', desc: '十八岁，主角。一阶到六阶，九个月。行动风格是"辨隙—错峰—分段"：先找薄弱连接，利用对手间隔改变位置，用有限材料拆成多个可撤回的小段。他最大的问题不是实力不够，是他一直以为"救母亲"和"让家回到原来"是同一件事。' },
-            { name: '木向岚', desc: '养母，昆仑研究者，昆仑体质，以人体为接口维持能量结构十三年。早期主动参与研究，后来退出通道被封锁。月四找到她，她先问旧研究笔记。月七拒绝配合顾衡的永久置换。月九分段解除，真正离开接口，进入长期康复，不回旧居。' },
-            { name: '顾衡', desc: '归航计划负责人，高阶修炼者，技术能力真实。他把人体接口当系统资源管理——当被用的人想退出，他有足够的技术实力和现实理由阻止这件事。对抗他不是讲道理，是把他的技术优势一步一步拆掉。' },
-            { name: '木苏', desc: '妹妹，十六岁，昆仑体质。月六因双侧过载躺在病床上，想通了一件事：她参与救援，不是为了救母亲，是为了证明自己值得被需要。这两件事她以为是同一件，那天才分开。之后她拒绝再次上岗。' },
+            { name: '苏木', desc: '十八岁，主宰血脉+太初晶。外冷内热，护短。九个月一阶到六阶。他起初以为只要自己够强，就能把家恢复原样——后来才明白，够强了，也不该替别人决定怎么活。' },
+            { name: '木向岚', desc: '养母，昆仑出身。早期主动参与研究，后来退出通道被封锁，被当成人形接口用了十三年。月四确认本人，月七拒绝永久置换，月九在儿子的战场里离开接口。她爱孩子，不回旧居。' },
+            { name: '顾衡', desc: '归航计划负责人，八阶法域。技术能力真实，救援也真的有效。他把人当资源排进他认为最稳的位置——当被用的人想退出，他有实力和理由不让。' },
+            { name: '木苏', desc: '妹妹，十六岁，昆仑体质。月六过载后想通：参与救援不是为了救母亲，是为了证明自己值得被需要。后来她停了共鸣，回了学校。' },
           ].map(c => (
             <div key={c.name} className="story-char">
               <div className="story-char-name">{c.name}</div>
@@ -436,7 +436,7 @@ function StoryPanel() {
         <div className="story-sep" />
 
         <div className="story-closing">
-          <p className="story-closing-main">苏木失去个人优先收益，留下六阶的本事、工艺和在澄岚生活的门路。父亲的空位仍在，旧四人餐桌没有恢复。他最后去了一次照潮夜渡共食——月一就想去、一直没去的那个地方，按普通渡次走的。那是他自己的愿望。</p>
+          <p className="story-closing-main">苏木失去个人优先收益，留下六阶的实力、手艺和在澄岚生活的门路。父亲的空位仍在，旧四人餐桌没有恢复。他按普通配额走了一趟夜渡，去成月一就想去的地方。</p>
           <p className="story-closing-note">顾衡背后有一组追不到来历的外部联络记录，那条线被单独保全，没有并入案卷。这件事没有结束。</p>
         </div>
 
