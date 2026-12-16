@@ -9,10 +9,11 @@ import {
   type FileNode, type FolderNode,
 } from './files'
 
-type Tab = 'old' | 'series' | 'vol1' | 'maps'
+type Tab = 'story' | 'old' | 'series' | 'vol1' | 'maps'
 type MapTab = 'bluestar' | 'series'
 
 const TAB_LABELS: Record<Tab, string> = {
+  story: '故事入口',
   old: '知识库 v1',
   series: '系列设定 v2',
   vol1: '第一部 v2',
@@ -322,6 +323,80 @@ function MdPanel({
   )
 }
 
+// 故事入口面板
+function StoryPanel() {
+  return (
+    <div className="story-panel">
+      <div className="story-hero">
+        <div className="story-hero-inner">
+          <p className="story-eyebrow">第一部 · 2047</p>
+          <h1 className="story-title">他救出了母亲，<br />她<em>不想</em>回家。</h1>
+          <p className="story-lead">这个故事关于一个十八岁的孩子，以为救回母亲就能恢复那张旧餐桌。九个月以后，他明白了这是两件事。</p>
+        </div>
+      </div>
+
+      <div className="story-content">
+
+        <div className="story-section">
+          <h2 className="story-q">他到底在救什么？</h2>
+          <p>苏木十八岁，养父死了三年，养母失踪了十三年。参加成年认证时，他在系统里感觉到一条微弱的回应——不像旧数据，像是对面有什么东西还活着。他放弃了最优结算，把那条线保住了。</p>
+          <p>他一直以为，只要把母亲救出来，四个人就能重新坐回那张餐桌。他父亲爱吃的菜，母亲分碗筷的习惯，妹妹依赖他的方式——这些在他脑子里没有碎掉，只是暂时散开了，等他把人找回来就会重新拼上。</p>
+          <p>但找到母亲那天，她先问的是旧研究笔记有没有保存。</p>
+        </div>
+
+        <blockquote className="story-quote">
+          她谈起损伤与退出时很冷静，常把苏木问到的十三年缺席，改答成某段负荷、某次试验。她不是没有愧疚，而是不知怎样面对已经长大的孩子，也怕一旦承诺回家，就再度被期待接管所有人的生活。
+        </blockquote>
+
+        <div className="story-section">
+          <h2 className="story-q">他做过哪些他以为合理的事？</h2>
+          <p>月五，他把已经答应给矿工的一批物资，悄悄先挪去给母亲做试验。程序完全合法，母亲的情况也确实好转了。他明知矿工要等，仍觉得值得——只是这次他先让家人少受一点苦。</p>
+          <p>结果是：矿工错过了季节，物资补不回来，程野的担保信用也一起砸了。赔钱解决不了季节，赔钱也买不回原谅。</p>
+          <p>还有一件事更难收场。雾汀的老匠林老，三十年存下一套铸模具，是他往后接活的凭证。撤离时序因为苏木那批物资被压缩，林老的重件没能排进去。旧坊后来损毁了，那批东西永远留在废墟里。林老在新工位上坐了很久，没有抱怨。那套手艺能传给谁，就到那里为止了。</p>
+        </div>
+
+        <blockquote className="story-quote story-quote-attr">
+          <span className="story-quote-label">赫安告诉苏木这件事时，只说了一句</span>
+          "他等那批东西等了三十年。"
+        </blockquote>
+
+        <div className="story-world">
+          <p className="story-world-label">世界是什么</p>
+          <p>蓝星与澄岚大陆通过接入设施相连。澄岚不是游戏，是有真实居民和真实生态的异世界——死亡有代价，时间1:1，两个世界正在缓慢同化。苏木的母亲十三年前被困在澄岚的一个节点里，以人体为接口维持着局部稳定，退出通道被人为封锁。整个第一部的九个月，苏木在现实和澄岚之间来回，查清父亲的死，把母亲真正救出来。</p>
+        </div>
+
+        <div className="story-chars">
+          {[
+            { name: '苏木', desc: '十八岁，主角。慢热，护短，喜欢修器具和独自勘路。他最大的问题不是力量不够，而是他分不清"救母亲"和"让家回到原来"是两件事。' },
+            { name: '木向岚', desc: '苏木的养母，昆仑研究者，被困十三年。她爱孩子，但不想回从前的生活，也不打算接管所有人的日子。她先问笔记，这让苏木很长时间里不知道怎么面对她。' },
+            { name: '木苏', desc: '妹妹，十六岁。月六躺在病床上想通了一件事：她参与救援，不是为了救母亲，是为了证明自己值得被需要。这两件事她以为是同一件，那天才分开。' },
+            { name: '顾衡', desc: '归航计划负责人。技术能力是真实的，救援工作也真的有效。但他把人体接口当成系统的一部分用，当被用的人想退出，他有理由不让她退。' },
+          ].map(c => (
+            <div key={c.name} className="story-char">
+              <div className="story-char-name">{c.name}</div>
+              <p className="story-char-desc">{c.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="story-section">
+          <h2 className="story-q">结局是什么？</h2>
+          <p>郑崇被捕，顾衡解除职务，案件进入司法。母亲退出接口，进入长期康复，不回旧居。苏木失去个人优先收益，留下六阶的本事、工艺和在澄岚生活的门路。</p>
+          <p>父亲的空位仍在。旧四人餐桌没有恢复。</p>
+          <p>他最后去了一次照潮夜渡共食——月一就想去、一直没去的那个地方。报酬照合同结算，回程按普通渡次。那是他自己的愿望，不是别人安排的。</p>
+        </div>
+
+        <div className="story-closing">
+          <p className="story-closing-main">这个故事里，每个人都有自己真实的生活。矿工要赶工领薪，匠人不肯丢下旧坊，摆渡者的船不专为苏木开。他们不是配角，他们是世界里本来就在的人。</p>
+          <p className="story-closing-note">苏木赢了那场官司，但赢得很难看。对方律师把月五的失约记录翻了出来，白纸黑字写着苏木没有按合同交付——这件事和父亲的死挂不上钩，却被摆在同一张桌子上说。有人说他是在替父亲出头，也有人说他是在争遗产。雾汀那边有几户人家在等赔偿，不关心外面怎么说。</p>
+          <p className="story-closing-note">顾衡背后出现过一个追不到来历的人，那条线被单独保全，没有并入案卷。这件事没有结束。</p>
+        </div>
+
+      </div>
+    </div>
+  )
+}
+
 // 地图面板
 function MapsPanel() {
   const [mapTab, setMapTab] = useState<MapTab>('bluestar')
@@ -455,7 +530,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('vol1')
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  const tabs: Tab[] = ['vol1', 'series', 'old', 'maps']
+  const tabs: Tab[] = ['story', 'vol1', 'series', 'old', 'maps']
 
   return (
     <div className="app-root">
@@ -477,6 +552,7 @@ export default function App() {
 
       {/* 内容区 */}
       <div className="layout">
+        {tab === 'story' && <StoryPanel />}
         {tab === 'old' && (
           <MdPanel
             tree={oldTree}
