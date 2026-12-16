@@ -1,6 +1,3 @@
-// 用 import.meta.glob 在构建时把知识库所有 md 文件读进来
-const modules = import.meta.glob('../../知识库/**/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
-
 export interface FileNode {
   name: string
   path: string
@@ -20,16 +17,26 @@ function stripMd(name: string) {
   return name.replace(/\.md$/, '')
 }
 
-export function buildTree(): FolderNode {
-  const root: FolderNode = { name: '知识库', children: [] }
+// 去掉 "01-" 这样的数字前缀，让树显示更干净
+function stripNumPrefix(name: string) {
+  return name.replace(/^\d{2}-/, '')
+}
+
+function buildTreeFromModules(
+  modules: Record<string, string>,
+  // 用于从路径中提取相对部分的正则
+  stripPattern: RegExp,
+  rootName: string,
+): FolderNode {
+  const root: FolderNode = { name: rootName, children: [] }
 
   for (const [path, content] of Object.entries(modules)) {
-    // path 形如 /知识库/设定/01-核心规则.md
-    const parts = path.replace(/^.*知识库\//, '').split('/')
+    const relative = path.replace(stripPattern, '')
+    const parts = relative.split('/')
     let node = root
 
     for (let i = 0; i < parts.length - 1; i++) {
-      const folderName = parts[i]
+      const folderName = stripNumPrefix(parts[i])
       let folder = node.children.find(c => !isFile(c) && c.name === folderName) as FolderNode | undefined
       if (!folder) {
         folder = { name: folderName, children: [] }
@@ -40,13 +47,12 @@ export function buildTree(): FolderNode {
 
     const fileName = parts[parts.length - 1]
     node.children.push({
-      name: stripMd(fileName),
+      name: stripNumPrefix(stripMd(fileName)),
       path,
       content,
     })
   }
 
-  // 文件夹和文件分别排序，文件夹在前
   sortNode(root)
   return root
 }
@@ -64,7 +70,7 @@ function sortNode(node: FolderNode) {
   }
 }
 
-export function flatFiles(): FileNode[] {
+function flatFilesFromTree(root: FolderNode): FileNode[] {
   const result: FileNode[] = []
   function walk(node: FolderNode) {
     for (const child of node.children) {
@@ -72,6 +78,52 @@ export function flatFiles(): FileNode[] {
       else walk(child)
     }
   }
-  walk(buildTree())
+  walk(root)
   return result
 }
+
+// ── 旧知识库 ──────────────────────────────────────────────
+const oldModules = import.meta.glob('../../知识库/**/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
+
+export const oldTree = buildTreeFromModules(
+  oldModules,
+  /^.*知识库\//,
+  '知识库',
+)
+export const oldFiles = flatFilesFromTree(oldTree)
+
+// ── 系列总设定 ───────────────────────────────────────────
+const seriesModules = import.meta.glob('../../知识库V2/系列总设定/**/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
+
+export const seriesTree = buildTreeFromModules(
+  seriesModules,
+  /^.*系列总设定\//,
+  '系列总设定',
+)
+export const seriesFiles = flatFilesFromTree(seriesTree)
+
+// ── 第一部独立设定 ────────────────────────────────────────
+const vol1Modules = import.meta.glob('../../知识库V2/第一部独立设定/**/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
+
+export const vol1Tree = buildTreeFromModules(
+  vol1Modules,
+  /^.*第一部独立设定\//,
+  '第一部设定',
+)
+export const vol1Files = flatFilesFromTree(vol1Tree)
+
+// 兼容旧接口
+export function buildTree() { return oldTree }
+export function flatFiles() { return oldFiles }

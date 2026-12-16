@@ -9,6 +9,7 @@
   --accent: #7c8cff;
   --hover: #222;
   --active: #2a2d4a;
+  --tab-height: 44px;
   --header-height: 48px;
 }
 
@@ -20,9 +21,63 @@ html, body, #root {
   font-size: 14px;
 }
 
+/* ── 顶部 Tab 栏 ─────────────────────────────────────── */
+.app-root {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.top-tabs {
+  display: flex;
+  align-items: center;
+  height: var(--tab-height);
+  background: var(--sidebar-bg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  padding: 0 12px;
+  gap: 4px;
+}
+
+.top-tabs-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+  padding: 0 12px 0 4px;
+  border-right: 1px solid var(--border);
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.top-tabs-nav {
+  display: flex;
+  gap: 2px;
+}
+
+.top-tab {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  padding: 6px 14px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.1s, color 0.1s;
+  white-space: nowrap;
+}
+
+.top-tab:hover { background: var(--hover); color: var(--text); }
+.top-tab.active { background: var(--active); color: var(--accent); font-weight: 600; }
+
+/* v1 tab 降调 */
+.top-tab.v1 { opacity: 0.55; font-size: 12px; }
+.top-tab.v1:hover { opacity: 0.85; }
+.top-tab.v1.active { opacity: 1; }
+
 .layout {
   display: flex;
-  height: 100dvh;
+  flex: 1;
   overflow: hidden;
 }
 
@@ -255,3 +310,133 @@ html, body, #root {
 
 .empty-state .icon { font-size: 48px; opacity: 0.3; }
 .empty-state .hint { font-size: 14px; }
+
+/* ── 地图面板 ─────────────────────────────────────────── */
+.maps-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.maps-subtabs {
+  display: flex;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--sidebar-bg);
+  flex-shrink: 0;
+}
+
+.maps-subtabs button {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 13px;
+  padding: 4px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.maps-subtabs button:hover { border-color: var(--accent); color: var(--text); }
+.maps-subtabs button.active {
+  background: var(--active);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 地图主体：左导航 + 右 iframe */
+.maps-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* 左侧分组导航 */
+.maps-nav {
+  width: 220px;
+  min-width: 180px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  flex-shrink: 0;
+  padding: 6px 0;
+}
+
+.maps-nav::-webkit-scrollbar { width: 4px; }
+.maps-nav::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+.maps-group { user-select: none; }
+
+.maps-group-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.maps-group-title:hover { color: var(--text); }
+.maps-group-title .arrow { font-size: 9px; transition: transform 0.15s; }
+.maps-group-title .arrow.open { transform: rotate(90deg); }
+
+.maps-group-items { padding-left: 4px; padding-bottom: 4px; }
+
+.maps-nav-item {
+  padding: 4px 12px 4px 20px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 12px;
+  border-radius: 4px;
+  margin: 1px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.1s, color 0.1s;
+}
+.maps-nav-item:hover { background: var(--hover); color: var(--text); }
+.maps-nav-item.active { background: var(--active); color: var(--accent); }
+
+/* iframe 区域 */
+.maps-frame-wrap {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.maps-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.maps-frame.hidden { visibility: hidden; pointer-events: none; }
+.maps-frame.visible { visibility: visible; pointer-events: auto; }
+
+/* 移动端地图导航折叠 */
+@media (max-width: 768px) {
+  .maps-nav { width: 160px; min-width: 140px; }
+  .maps-nav-item { font-size: 11px; padding-left: 14px; }
+}
+
+/* ── 移动端：侧边栏从 tab 栏下方开始 ─────────────────── */
+@media (max-width: 768px) {
+  .top-tabs-title { display: none; }
+
+  .top-tab {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .sidebar {
+    top: var(--tab-height) !important;
+  }
+}
