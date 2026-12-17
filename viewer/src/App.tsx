@@ -323,123 +323,24 @@ function MdPanel({
   )
 }
 
-// 故事入口面板
+// 故事入口面板（内容来自 知识库V2/第一部独立设定/00-故事入口.md）
 function StoryPanel() {
+  const entry = useMemo(
+    () => vol1Files.find(f => f.path.endsWith('00-故事入口.md')),
+    []
+  )
+
   return (
     <div className="story-panel">
-
-      {/* 英雄区 */}
-      <div className="story-hero-single">
-        <div className="story-hero-eyebrow">归墟 · 第一部</div>
-        <h1 className="story-hero-title">十八岁那年，归墟初渡台的觉醒石，在他手下九纹全满，光归混沌。</h1>
-        <p className="story-hero-sub">这个世界靠能量运转。吸收、精炼、积累，肉身与意识被一点一点改造——神决定吸收的速度与质量，气决定阶位与战力，体决定你能装下多少。三元循环，三重九阶，每一阶都是一次质变。阶位不是称号，是你能看见什么、够到什么、让谁听你说话。</p>
-      </div>
-
-      {/* 三元体系 */}
-      <div className="story-system-row">
-        <div className="story-system-card">
-          <div className="story-system-icon">神</div>
-          <div className="story-system-name">吸收 · 感知 · 控制</div>
-          <div className="story-system-desc">决定吸收能量的速度与质量，也决定你感知多远、控制多准。神弱，高等级能量碰不到。</div>
-        </div>
-        <div className="story-system-card">
-          <div className="story-system-icon">体</div>
-          <div className="story-system-name">容器 · 承载 · 恢复</div>
-          <div className="story-system-desc">决定能装多少能量、能扛多大重负、受伤后回得多快。被能量改造后才扩容。</div>
-        </div>
-        <div className="story-system-card">
-          <div className="story-system-icon">气</div>
-          <div className="story-system-name">积累 · 精纯 · 输出</div>
-          <div className="story-system-desc">体内积累的能量，直接决定阶位与战力。气足，才打得出去。</div>
-        </div>
-      </div>
-
-      {/* 九阶说明 */}
-      <div className="story-tiers">
-        {[
-          { tier: '一阶', name: '感知', desc: '建立能量感知，辨认通道与微弱同源反应。苏木月一让觉醒石九纹全满、光归混沌色，并辨出母亲那条旧连接的回应。' },
-          { tier: '二阶', name: '内转', desc: '能量在体内稳定循环，短时强化自身。月二城区重叠，配设备护住一段窄通道，从蚀灵里把人救出来。' },
-          { tier: '三阶', name: '筑体', desc: '肉身第一次扩容。月三鸣骨矿廊塌方与蚀灵，靠身体硬扛着救出失联队；月四昆仑古阵前，一指定出其位。' },
-          { tier: '四阶', name: '外放', desc: '能量第一次离体作用。月五至六雾汀撤离，外放配合缚灵索分点固定，边护送边撤架。' },
-          { tier: '五阶', name: '凝形', desc: '外化成稳定结构。月七边站正面被封，他凝形短时导引，把备用阵件一批批绕运到背侧复装。' },
-          { tier: '六阶', name: '御物', desc: '精细操控多个对象。月八撤空旧端、接回公共转灵阵；月九决战里短暂张开第一道场域，触到七阶。' },
-        ].map(t => (
-          <div key={t.tier} className="story-tier-row">
-            <div className="story-tier-badge">{t.tier}</div>
-            <div className="story-tier-name">{t.name}</div>
-            <div className="story-tier-desc">{t.desc}</div>
+      <div className="md story-md">
+        {entry ? (
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.content}</ReactMarkdown>
+        ) : (
+          <div className="empty-state">
+            <div className="icon">📖</div>
+            <div className="hint">未找到 00-故事入口.md</div>
           </div>
-        ))}
-      </div>
-
-      {/* 过渡 */}
-      <div className="story-bridge">
-        <p>同一天，一条十二年前就该断掉的旧连接开始响应。<br />他的养母木向岚，被宣布死亡十二年，还活着——被锁在昆仑古阵上，当成活阵眼顶着一整套停不下来的重负运转。同月，归一计划宣布：九个月后启动首阶段迁移。<br />要救她，先强到能撬开那个节点。九个月，一阶起步，倒计时开始。</p>
-      </div>
-
-      {/* 主内容 */}
-      <div className="story-content">
-
-        <div className="story-worlds">
-          <div className="story-world-card">
-            <p className="story-world-label story-world-label-real">蓝星 · 2047</p>
-            <p className="story-world-title">成年认证 · 家族旧案 · 归一计划</p>
-            <p className="story-world-desc">归墟公开现世第十八年。修炼者成为新的精英阶层：学府、世家、军方、宗门都在抢人。父亲苏正淮十二年前被杀，母亲木向岚被锁进昆仑古阵；顾衡带着归一计划要把蓝星提前并入归墟——他八阶法域，手下有人有资源，也有实力。</p>
-          </div>
-          <div className="story-world-card">
-            <p className="story-world-label story-world-label-other">归墟 · 澄岚</p>
-            <p className="story-world-title">三重九阶 · 十二城国 · 十六门派</p>
-            <p className="story-world-desc">真实的异世界，一亿年修炼文明：三万亿平方公里、万亿级居民、十二城国、十六门派、二十处试炼、四十四处福地秘境绝地。蓝星人眼里的"初渡六区"只是入墟点旁一小片地方。苏木九个月从一阶打到六阶，靠的是主宰血脉与太初晶——万代难遇的觉醒，也是他最大的秘密。</p>
-          </div>
-        </div>
-
-        <div className="story-pull">
-          <p className="story-pull-label">月七：顾衡提出永久置换</p>
-          <p className="story-pull-text">
-            让苏木永久接替母亲的位置，交出太初古契。方案<em>确实有效</em>，是当时最快的救母办法；顾衡八阶法域，还有旧绑定可以绕过母亲的意愿强制交接。<br /><br />
-            母亲拒绝配合。苏木拒绝交出太初古契。他选了更慢、更难的那条路——用五阶凝形、自己勘的路和身边人的配合，把顾衡封死的边站从背侧打穿。
-          </p>
-        </div>
-
-        <div className="story-section">
-          <h2 className="story-q">变强，是每一步剧情的前提</h2>
-          <p>一阶只能看见能量流向，四阶才能把能量放出去，六阶才能同时控制多个接点，七阶才摸得到领域。苏木每一阶的突破，都直接换来的下一段能站上去的战场。</p>
-          <p>月三，他在鸣骨矿廊硬扛塌方与蚀灵，靠三阶筑体把失联矿工带出来。月七，边站被八阶的顾衡封死正面，他绕开正面，用五阶凝形一点点把阵件运到背侧复装。月八，六阶御物，他在空档撤空旧端、接回公共转灵阵。月九，双线决战——他的第一道场域在关键时刻张开，压住守成派长老和守阵者，母亲离开阵眼。</p>
-          <p>他是主宰血脉。九个月走完别人几年的路。同辈还在二阶、三阶，他已经是能正面改写一场战局的六阶。只是越强越危险——血脉特征越明显，被不该知道的人看见的可能越大。</p>
-        </div>
-
-        <div className="story-pull story-pull-warm">
-          <p className="story-pull-label">真实的代价</p>
-          <p className="story-pull-text">
-            月五，他把答应给矿工的阵钉先挪给母亲做试验。母亲确实好转了。<br />
-            矿工错过了季节。<em>赔钱解决不了季节。</em>程野的担保信用一起砸了。<br />
-            雾汀老匠林老存了三十年的铸模具，永远留在了废墟里。
-          </p>
-        </div>
-
-        <div className="story-sep" />
-
-        <div className="story-chars">
-          {[
-            { name: '苏木', desc: '十八岁，主宰血脉+太初晶。外冷内热，护短。九个月一阶到六阶。他起初以为只要自己够强，就能把家恢复原样——后来才明白，够强了，也不该替别人决定怎么活。' },
-            { name: '木向岚', desc: '养母，昆仑出身。早期主动参与研究，后来退出通道被封锁，被当成活阵眼用了十三年。月四确认本人，月七拒绝永久置换，月九在儿子的战场里离开阵眼。她爱孩子，不回旧居。' },
-            { name: '顾衡', desc: '归一计划负责人，八阶法域。技术能力真实，救援也真的有效。他把人当资源排进他认为最稳的位置——当被用的人想退出，他有实力和理由不让。' },
-            { name: '木苏', desc: '妹妹，十六岁，昆仑体质。月六过载后想通：参与救援不是为了救母亲，是为了证明自己值得被需要。后来她停了共鸣，回了学校。' },
-          ].map(c => (
-            <div key={c.name} className="story-char">
-              <div className="story-char-name">{c.name}</div>
-              <p className="story-char-desc">{c.desc}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="story-sep" />
-
-        <div className="story-closing">
-          <p className="story-closing-main">苏木失去个人优先收益，留下六阶的实力、手艺和在澄岚生活的门路。父亲的空位仍在，旧四人餐桌没有恢复。他按普通配额走了一趟夜渡，去成月一就想去的地方。</p>
-          <p className="story-closing-note">顾衡背后有一组追不到来历的外部联络记录，那条线被单独保全，没有并入案卷。这件事没有结束。</p>
-        </div>
-
+        )}
       </div>
     </div>
   )

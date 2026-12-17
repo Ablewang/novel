@@ -83,7 +83,7 @@ function flatFilesFromTree(root: FolderNode): FileNode[] {
 }
 
 // ── 旧知识库 ──────────────────────────────────────────────
-const oldModules = import.meta.glob('../../知识库/**/*.md', {
+const oldModules = import.meta.glob('../content/知识库/**/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -97,7 +97,7 @@ export const oldTree = buildTreeFromModules(
 export const oldFiles = flatFilesFromTree(oldTree)
 
 // ── 系列总设定 ───────────────────────────────────────────
-const seriesModules = import.meta.glob('../../知识库V2/系列总设定/**/*.md', {
+const seriesModules = import.meta.glob('../content/知识库V2/系列总设定/**/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -111,7 +111,7 @@ export const seriesTree = buildTreeFromModules(
 export const seriesFiles = flatFilesFromTree(seriesTree)
 
 // ── 第一部独立设定 ────────────────────────────────────────
-const vol1Modules = import.meta.glob('../../知识库V2/第一部独立设定/**/*.md', {
+const vol1Modules = import.meta.glob('../content/知识库V2/第一部独立设定/**/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,

@@ -3,7 +3,7 @@ import fs from 'fs'
 import path from 'path'
 import { defineConfig, type Plugin } from 'vite'
 
-const mapsDir = path.resolve(import.meta.dirname, '../知识库V2/地图')
+const mapsDir = path.resolve(import.meta.dirname, 'content/知识库V2/地图')
 
 // 开发时：把 /maps/* 请求转发到本地地图目录
 function mapsDevPlugin(): Plugin {
@@ -62,15 +62,15 @@ export default defineConfig({
   plugins: [react(), mapsDevPlugin(), mapsBuildPlugin()],
   resolve: {
     alias: {
-      '/知识库': path.resolve(import.meta.dirname, '../知识库'),
-      '/知识库V2': path.resolve(import.meta.dirname, '../知识库V2'),
+      '/知识库': path.resolve(import.meta.dirname, 'content/知识库'),
+      '/知识库V2': path.resolve(import.meta.dirname, 'content/知识库V2'),
     },
   },
   assetsInclude: ['**/*.svg'],
   server: {
     fs: {
       allow: [
-        path.resolve(import.meta.dirname, '..'),
+        path.resolve(import.meta.dirname),
       ],
     },
   },
