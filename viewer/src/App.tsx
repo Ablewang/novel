@@ -329,15 +329,22 @@ function StoryPanel() {
     () => vol1Files.find(f => f.path.endsWith('00-故事入口.md')),
     []
   )
+  const content = entry?.content ?? ''
+  const titleMatch = content.match(/^#\s+(.+)\n?/)
+  const title = titleMatch?.[1] ?? '归墟'
+  const body = titleMatch ? content.slice(titleMatch[0].length) : content
 
   return (
     <div className="story-panel">
-      <div className="story-brand">
-        <img src="/favicon.svg?v=2" alt="" className="story-brand-logo" />
-      </div>
       <div className="md story-md">
         {entry ? (
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.content}</ReactMarkdown>
+          <>
+            <div className="story-title-row">
+              <img src="/favicon.svg?v=2" alt="" className="story-brand-logo" />
+              <h1 className="story-title">{title}</h1>
+            </div>
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{body}</ReactMarkdown>
+          </>
         ) : (
           <div className="empty-state">
             <div className="icon">📖</div>
