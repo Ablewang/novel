@@ -52,7 +52,7 @@ const BLUESTAR_GROUPS: MapGroup[] = [
       { id: 'local',     label: '04 澄岚·初渡六区方位',          hash: '#map-4' },
       { id: 'districts', label: '05 澄岚·九域分区与试炼',        hash: '#map-5' },
       { id: 'scale',     label: '06 初渡六区·尺度与主干路线',    hash: '#map-6' },
-      { id: 'itinerary', label: '07 苏木·九个月双侧路线',        hash: '#map-7' },
+      { id: 'itinerary', label: '07 苏木·三年双侧路线',        hash: '#map-7' },
     ],
   },
   {
