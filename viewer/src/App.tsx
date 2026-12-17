@@ -332,6 +332,9 @@ function StoryPanel() {
 
   return (
     <div className="story-panel">
+      <div className="story-brand">
+        <img src="/favicon.svg?v=2" alt="" className="story-brand-logo" />
+      </div>
       <div className="md story-md">
         {entry ? (
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.content}</ReactMarkdown>
@@ -485,7 +488,7 @@ export default function App() {
     <div className="app-root">
       {/* 顶部 Tab 栏 */}
       <div className="top-tabs">
-        <div className="top-tabs-title">📖 归墟知识库</div>
+        <div className="top-tabs-title"><img src="/favicon.svg?v=2" alt="" className="brand-logo" />归墟知识库</div>
         <nav className="top-tabs-nav">
           {tabs.map(t => (
             <button
