@@ -1,11 +1,13 @@
 export interface FileNode {
   name: string
+  sortKey: string
   path: string
   content: string
 }
 
 export interface FolderNode {
   name: string
+  sortKey: string
   children: (FolderNode | FileNode)[]
 }
 
@@ -28,7 +30,7 @@ function buildTreeFromModules(
   stripPattern: RegExp,
   rootName: string,
 ): FolderNode {
-  const root: FolderNode = { name: rootName, children: [] }
+  const root: FolderNode = { name: rootName, sortKey: rootName, children: [] }
 
   for (const [path, content] of Object.entries(modules)) {
     const relative = path.replace(stripPattern, '')
@@ -36,10 +38,11 @@ function buildTreeFromModules(
     let node = root
 
     for (let i = 0; i < parts.length - 1; i++) {
-      const folderName = stripNumPrefix(parts[i])
-      let folder = node.children.find(c => !isFile(c) && c.name === folderName) as FolderNode | undefined
+      const rawPart = parts[i]
+      const folderName = stripNumPrefix(rawPart)
+      let folder = node.children.find(c => !isFile(c) && c.sortKey === rawPart) as FolderNode | undefined
       if (!folder) {
-        folder = { name: folderName, children: [] }
+        folder = { name: folderName, sortKey: rawPart, children: [] }
         node.children.push(folder)
       }
       node = folder
@@ -48,6 +51,7 @@ function buildTreeFromModules(
     const fileName = parts[parts.length - 1]
     node.children.push({
       name: stripNumPrefix(stripMd(fileName)),
+      sortKey: stripMd(fileName),
       path,
       content,
     })
@@ -63,7 +67,7 @@ function sortNode(node: FolderNode) {
     const bIsFolder = !isFile(b)
     if (aIsFolder && !bIsFolder) return -1
     if (!aIsFolder && bIsFolder) return 1
-    return a.name.localeCompare(b.name, 'zh')
+    return a.sortKey.localeCompare(b.sortKey, 'zh')
   })
   for (const child of node.children) {
     if (!isFile(child)) sortNode(child)
