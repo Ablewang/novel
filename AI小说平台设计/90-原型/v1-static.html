@@ -1,0 +1,2115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>墨舟 · 写作台原型</title>
+<style>
+:root{
+  --bg:#f5f2ec; --panel:#fffdf8; --panel-2:#faf7f0;
+  --ink:#241f19; --text:#332d26; --muted:#7b7367;
+  --line:#e4ddd0; --line-strong:#d2c9b8;
+  --accent:#2f6f5e; --accent-2:#245a4c; --accent-soft:#e3efea;
+  --amber:#b26a24; --amber-soft:#f8ead9;
+  --red:#b23a2b; --red-soft:#f8e2de;
+  --green:#2f7a55; --green-soft:#e1f0e8;
+  --blue:#3b5f8a; --blue-soft:#e4ecf5;
+  --side-bg:#1d2924; --side-fg:#ece7db; --side-muted:#9aa79e; --side-line:#2e3d37;
+  --shadow:0 1px 2px rgba(40,30,20,.05), 0 8px 24px rgba(40,30,20,.05);
+  --radius:14px;
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#141715; --panel:#1c211e; --panel-2:#222824;
+  --ink:#e8e2d6; --text:#ddd6c8; --muted:#9c978b;
+  --line:#2f3631; --line-strong:#3d463f;
+  --accent:#6fb39d; --accent-2:#8cc9b5; --accent-soft:#20342d;
+  --amber:#d59a55; --amber-soft:#33281a;
+  --red:#d57a6b; --red-soft:#3a221e;
+  --green:#6bbf92; --green-soft:#1d3327;
+  --blue:#8ab0d8; --blue-soft:#1f2a36;
+  --side-bg:#0f1310; --side-fg:#e8e2d6; --side-muted:#8a958c; --side-line:#222a25;
+  --shadow:0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--serif);color:var(--ink);margin:0;font-weight:700}
+p{margin:0}
+::selection{background:var(--accent-soft)}
+
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ---------- sidebar ---------- */
+.sidebar{width:224px;flex:0 0 224px;background:var(--side-bg);color:var(--side-fg);display:flex;flex-direction:column;padding:18px 14px 14px;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 20px}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#3d8a74,#1f4b3f);display:grid;place-items:center;color:#f4efe4;font-family:var(--serif);font-weight:700;font-size:18px}
+.brand-name{font-family:var(--serif);font-size:17px;font-weight:700;color:#f4efe4;line-height:1.2}
+.brand-sub{font-size:11px;color:var(--side-muted);letter-spacing:.08em}
+.nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow:auto}
+.nav-group-label{font-size:10.5px;color:var(--side-muted);letter-spacing:.14em;padding:13px 11px 4px;opacity:.75;flex:0 0 auto}
+.nav-group-label:first-child{padding-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;color:var(--side-muted);cursor:pointer;font-size:13.5px;border:0;background:transparent;text-align:left;width:100%}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,.06)}
+.nav-item.active{color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 2px 0 0 #5fa88f}
+.nav-ic{width:18px;text-align:center;font-size:13px;opacity:.9}
+.side-foot{border-top:1px solid var(--side-line);padding-top:12px;margin-top:10px}
+.proj{display:flex;align-items:center;gap:9px;padding:8px;border-radius:9px;background:rgba(255,255,255,.04)}
+.proj-dot{width:8px;height:8px;border-radius:50%;background:#5fa88f}
+.proj-name{font-size:13px;color:#e9e4d8}
+.proj-sub{font-size:11px;color:var(--side-muted)}
+.theme-btn{margin-top:10px;width:100%;background:transparent;border:1px solid var(--side-line);color:var(--side-muted);border-radius:9px;padding:7px 10px;cursor:pointer;font-size:12px}
+.theme-btn:hover{color:#fff;border-color:#4a5a52}
+
+/* ---------- main ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:58px;flex:0 0 58px;display:flex;align-items:center;gap:12px;padding:0 22px;background:var(--panel);border-bottom:1px solid var(--line);position:relative}
+.proj-switch{display:flex;align-items:center;gap:9px;background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:5px 10px 5px 6px;cursor:pointer;transition:.15s;text-align:left}
+.proj-switch:hover{border-color:var(--line-strong);background:var(--panel)}
+.ps-cover{width:28px;height:32px;border-radius:7px;background:linear-gradient(135deg,#2f6f5e,#1d4a3e);color:#fff;font-family:var(--serif);font-weight:700;font-size:14px;display:grid;place-items:center;flex:0 0 28px}
+.ps-text{display:flex;flex-direction:column;line-height:1.2}
+.ps-label{font-size:10px;color:var(--muted);letter-spacing:.06em}
+.ps-name{font-family:var(--serif);font-size:14px;font-weight:700;color:var(--ink);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps-caret{color:var(--muted);font-size:11px}
+.top-divider{width:1px;height:26px;background:var(--line);margin:0 2px}
+.proj-menu{display:none;position:absolute;top:52px;left:70px;width:290px;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:0 18px 44px rgba(0,0,0,.18);padding:8px;z-index:60}
+.proj-menu.open{display:block}
+.pm-title{font-size:11px;color:var(--muted);padding:6px 8px 4px;letter-spacing:.05em}
+.pm-item{display:flex;align-items:center;gap:9px;padding:8px;border-radius:9px;cursor:pointer;border:0;background:transparent;width:100%;text-align:left}
+.pm-item:hover{background:var(--panel-2)}
+.pm-item.active{background:var(--accent-soft)}
+.pm-cover{width:26px;height:32px;border-radius:6px;display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:13px;font-weight:700;flex:0 0 26px}
+.pm-info{flex:1;min-width:0}
+.pm-info b{display:block;font-size:13px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-info small{font-size:11px;color:var(--muted)}
+.pm-check{color:var(--accent);font-size:12px}
+.pm-foot{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;display:flex;gap:6px}
+.cur-novel{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.cur-cover{width:38px;height:48px;border-radius:9px;display:grid;place-items:center;color:#fff;font-family:var(--serif);font-weight:700;font-size:18px;flex:0 0 38px}
+.cur-name{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ink)}
+.menu-btn{display:none;background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer}
+.top-title{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ink);white-space:nowrap}
+.top-crumb{font-size:12.5px;color:var(--muted)}
+.top-spacer{flex:1}
+.top-chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--muted);background:var(--panel-2)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:12px}
+
+.flow-bar{display:flex;align-items:center;gap:7px;padding:8px 22px;background:var(--panel-2);border-bottom:1px solid var(--line);flex:0 0 auto;overflow-x:auto}
+.flow-step{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;transition:.15s}
+.flow-step b{width:17px;height:17px;border-radius:50%;background:var(--line);color:var(--text);display:inline-grid;place-items:center;font-size:10.5px;font-weight:700}
+.flow-step:hover{border-color:var(--line-strong);color:var(--text)}
+.flow-step.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.flow-step.active b{background:var(--accent);color:#fff}
+.flow-arrow{color:var(--line-strong);font-size:11px}
+.flow-current{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.page-wrap{flex:1;overflow:auto;padding:22px 24px 30px}
+.page{display:none}
+.page.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* ---------- common ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px}
+.card h3{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.hint{color:var(--muted);font-size:12px;font-weight:400}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 13px;cursor:pointer;font-size:13px;color:var(--text);transition:.12s;white-space:nowrap}
+.btn:hover{border-color:var(--line-strong);background:var(--panel-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-2)}
+.btn.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.btn.ghost{background:transparent}
+.btn.small{padding:4px 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.55;cursor:default}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.pill.gray{background:var(--panel-2);border-color:var(--line);color:var(--muted)}
+.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.amber{background:var(--amber-soft);color:var(--amber)}
+.pill.red{background:var(--red-soft);color:var(--red)}
+.pill.blue{background:var(--blue-soft);color:var(--blue)}
+.pill.accent{background:var(--accent-soft);color:var(--accent)}
+.callout{background:var(--panel-2);border:1px dashed var(--line-strong);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.callout.amber{background:var(--amber-soft);border-color:transparent;color:var(--amber)}
+.callout.accent{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.input,select,textarea{width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;outline:none}
+.input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.section-title{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.section-title h2{font-size:19px}
+
+/* ---------- dashboard ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.stat{padding:14px 16px}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-val{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--ink);line-height:1.3;margin-top:2px}
+.stat-sub{font-size:11.5px;color:var(--muted)}
+.dash-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:14px}
+.todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.todo li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:var(--panel-2)}
+.todo li .dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+.dot.amber{background:var(--amber)} .dot.red{background:var(--red)} .dot.green{background:var(--green)} .dot.accent{background:var(--accent)}
+.todo li div{flex:1;min-width:0}
+.todo b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+.todo small{color:var(--muted);font-size:11.5px}
+.cta-card{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(150deg,var(--accent-soft),var(--panel) 70%)}
+.cta-card .big{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--ink);line-height:1.4}
+.signal{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid var(--line)}
+.signal:last-child{border-bottom:0}
+.card.clickable{cursor:pointer;transition:transform .15s,border-color .15s}
+.card.clickable:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.signal.clickable{cursor:pointer;border-radius:9px;padding:8px 7px;margin:0 -7px}
+.signal.clickable:hover{background:var(--panel-2)}
+.signal .mark{font-size:12px;margin-top:2px}
+.progress{height:7px;border-radius:999px;background:var(--line);overflow:hidden}
+.progress > i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+
+/* ---------- write ---------- */
+.write-guide{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--muted)}
+.wg-step{display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.wg-step b{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:10.5px}
+.wg-arrow{color:var(--line-strong);font-size:11px}
+.write-grid{display:grid;grid-template-columns:206px minmax(0,1fr) 348px;gap:14px;height:calc(100vh - 190px);min-height:540px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.panel-head{padding:12px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;flex:0 0 auto}
+.chap-tree{overflow:auto}
+.vol-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px;font-size:12px;color:var(--muted);letter-spacing:.04em}
+.chap{display:flex;align-items:center;gap:8px;padding:7px 14px;cursor:pointer;font-size:13px;color:var(--text);border-left:2px solid transparent}
+.chap:hover{background:var(--panel-2)}
+.chap.active{background:var(--accent-soft);border-left-color:var(--accent);color:var(--accent);font-weight:600}
+.chap .no{font-variant-numeric:tabular-nums;color:var(--muted);width:20px}
+.chap.active .no{color:var(--accent)}
+.chap .st{margin-left:auto;font-size:11px}
+.chap.done .st{color:var(--green)}
+.chap.writing .st{color:var(--amber)}
+
+.editor-panel{overflow:hidden}
+.editor-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.editor-head .title-wrap{flex:1;min-width:150px;display:flex;align-items:baseline;gap:9px}
+.chap-no{font-size:12px;color:var(--muted)}
+.chap-title{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ink);border:0;background:transparent;padding:2px 4px;border-radius:6px;width:min(240px,100%)}
+.chap-title:hover{background:var(--panel-2)}
+.chap-title:focus{outline:none;background:var(--panel-2);box-shadow:0 0 0 1px var(--accent)}
+.editor-actions{display:flex;gap:7px;flex-wrap:wrap}
+.draft-banner{padding:7px 16px;background:var(--amber-soft);color:var(--amber);font-size:12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.editor-body{flex:1;overflow:auto;padding:26px 34px 40px;font-family:var(--serif);font-size:16.5px;line-height:2;color:var(--ink);outline:none}
+.editor-body p{margin:0 0 1.15em;text-indent:2em}
+.editor-body p:last-child{margin-bottom:0}
+.editor-foot{display:flex;align-items:center;gap:14px;padding:9px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex:0 0 auto;flex-wrap:wrap}
+.editor-foot .saved{color:var(--green)}
+.editor-foot .hint{flex:1;min-width:120px}
+
+.right-panel .rtabs{display:flex;border-bottom:1px solid var(--line);padding:0 6px;gap:2px;flex:0 0 auto;overflow-x:auto}
+.rtab{border:0;background:transparent;padding:11px 9px;font-size:12.5px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.rtab:hover{color:var(--text)}
+.rtab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.rbody{flex:1;overflow:auto;padding:14px 14px 20px}
+.rsec{display:none}
+.rsec.active{display:block}
+.r-block{margin-bottom:14px}
+.r-label{font-size:11px;color:var(--muted);letter-spacing:.06em;margin-bottom:4px}
+.r-text{font-size:13px;color:var(--text)}
+.r-item{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border-radius:10px;background:var(--panel-2);margin-bottom:7px}
+.r-item .ic{width:18px;height:18px;border-radius:6px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:11px;flex:0 0 18px;margin-top:2px}
+.r-item .ic.amber{background:var(--amber-soft);color:var(--amber)}
+.r-item .ic.red{background:var(--red-soft);color:var(--red)}
+.r-item .ic.blue{background:var(--blue-soft);color:var(--blue)}
+.r-item b{display:block;font-size:12.5px;color:var(--ink);font-weight:600}
+.r-item small{display:block;font-size:11.5px;color:var(--muted);line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:4px 9px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);color:var(--text)}
+.chip.b{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.review{border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-bottom:9px;background:var(--panel)}
+.review .rv-top{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap}
+.review .rv-title{font-size:12.5px;font-weight:600;color:var(--ink)}
+.review .rv-desc{font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:7px}
+.review .rv-act{display:flex;gap:6px;align-items:center}
+.review.done{opacity:.65}
+.review .rv-state{font-size:11.5px;color:var(--green);font-weight:600}
+.rv-quote{font-size:12px;color:var(--text);background:var(--panel-2);border-left:2px solid var(--line-strong);padding:5px 8px;border-radius:0 6px 6px 0;margin:6px 0}
+
+/* ---------- two column / outline ---------- */
+.two-col{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px}
+.ol-tree .chap{border-left:0}
+.ol-form .panel-body{padding:18px 20px;overflow:auto}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fs-table{width:100%;border-collapse:collapse;font-size:13px}
+.fs-table th{text-align:left;font-weight:500;color:var(--muted);font-size:11.5px;letter-spacing:.04em;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.fs-table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.fs-table tr:hover td{background:var(--panel-2)}
+.fs-table tr:last-child td{border-bottom:0}
+.filter-bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.fchip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.fchip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ---------- settings cards ---------- */
+.set-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:13px}
+.set-card{cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:8px;padding:15px 16px}
+.set-card:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.set-card h4{font-size:14.5px;margin:0}
+.set-card p{font-size:12.5px;color:var(--muted);line-height:1.6}
+.set-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px;align-items:center}
+.set-src{font-size:11px;color:var(--muted)}
+
+/* ---------- characters ---------- */
+.char-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px}
+.char-list{padding:8px}
+.char-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer}
+.char-row:hover{background:var(--panel-2)}
+.char-row.active{background:var(--accent-soft)}
+.char-ava{width:30px;height:30px;border-radius:9px;background:var(--panel-2);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:13px;color:var(--accent);flex:0 0 30px}
+.char-row.active .char-ava{background:#fff;border-color:transparent}
+.char-row b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+.char-row small{font-size:11px;color:var(--muted)}
+.char-detail{padding:20px 22px;overflow:auto}
+.char-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.char-head h2{font-size:20px}
+.kv{display:grid;grid-template-columns:86px 1fr;gap:6px 12px;font-size:13px;margin-bottom:16px}
+.kv dt{color:var(--muted);font-size:12px}
+.kv dd{margin:0;color:var(--text)}
+.timeline{list-style:none;margin:0;padding:0 0 0 18px;border-left:1px solid var(--line-strong)}
+.timeline li{position:relative;padding:0 0 14px 12px}
+.timeline li::before{content:"";position:absolute;left:-23px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--panel);border:2px solid var(--accent)}
+.timeline b{font-size:12.5px;color:var(--ink);display:block}
+.timeline small{font-size:11.5px;color:var(--muted)}
+
+/* ---------- import wizard ---------- */
+.steps{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.step .n{width:19px;height:19px;border-radius:50%;background:var(--panel-2);border:1px solid var(--line);display:grid;place-items:center;font-size:11px}
+.step.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.step.active .n{background:var(--accent);color:#fff;border-color:var(--accent)}
+.step.done{color:var(--green);border-color:transparent;background:var(--green-soft)}
+.step-arrow{color:var(--line-strong);font-size:12px}
+.import-step{display:none}
+.import-step.active{display:block}
+.dropzone{border:1.5px dashed var(--line-strong);border-radius:14px;padding:36px 20px;text-align:center;background:var(--panel-2);cursor:pointer}
+.dropzone:hover{border-color:var(--accent);background:var(--accent-soft)}
+.dropzone .dz-ic{font-size:26px;color:var(--muted);margin-bottom:8px}
+.dropzone b{display:block;font-family:var(--serif);font-size:16px;color:var(--ink);margin-bottom:4px}
+.dropzone small{color:var(--muted);font-size:12px}
+.import-modes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.parse-box{padding:30px 20px;text-align:center}
+.parse-box .bar{max-width:420px;margin:14px auto 8px}
+.import-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.import-table th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:500;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.import-table td{padding:9px;border-bottom:1px solid var(--line)}
+.import-table tr.conflict td{background:var(--red-soft)}
+.conf-flag{color:var(--red);font-weight:600}
+.import-actions{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+
+/* ---------- drawer ---------- */
+.drawer-backdrop{position:fixed;inset:0;background:rgba(20,16,12,.32);opacity:0;pointer-events:none;transition:opacity .2s;z-index:90}
+.drawer-backdrop.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,94vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:-18px 0 50px rgba(0,0,0,.18);transform:translateX(102%);transition:transform .22s ease;z-index:95;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer-head{padding:16px 18px 14px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.drawer-head h2{font-size:19px;line-height:1.35}
+.drawer-kind{font-size:11px;color:var(--muted);letter-spacing:.06em;margin-bottom:4px}
+.drawer-body{flex:1;overflow:auto;padding:16px 18px 26px}
+.drawer-body h4{font-size:12px;color:var(--muted);font-family:var(--sans);font-weight:600;letter-spacing:.05em;margin:18px 0 7px}
+.drawer-body p{font-size:13.5px;line-height:1.8;color:var(--text)}
+.drawer-body .chips{margin-bottom:12px}
+.drawer-summary{font-size:13.5px;line-height:1.75;color:var(--text)}
+.drawer-meta{border:1px solid var(--line);border-radius:10px;background:var(--panel-2);padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:12px;margin-top:10px}
+.drawer-meta div{display:flex;gap:8px;line-height:1.5}
+.drawer-meta .k{color:var(--muted);flex:0 0 62px}
+.drawer-meta .v{color:var(--text);min-width:0;word-break:break-word}
+.drawer-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.r-item.clickable{cursor:pointer}
+.r-item.clickable:hover{background:var(--accent-soft)}
+.fs-table tbody tr{cursor:pointer}
+.set-card .set-more{margin-left:auto;color:var(--accent);font-size:11.5px;white-space:nowrap}
+.set-card:hover .set-more{text-decoration:underline}
+
+/* ---------- modal ---------- */
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,16,12,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:100;backdrop-filter:blur(2px)}
+.modal-backdrop.open{display:flex}
+.modal{width:min(560px,100%);max-height:86vh;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}
+.modal.wide{width:min(760px,100%)}
+.modal-head{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-head h3{font-size:16px}
+.modal-close{border:0;background:transparent;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:6px}
+.modal-close:hover{background:var(--panel-2);color:var(--text)}
+.modal-body{padding:16px 18px;overflow:auto}
+.modal-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.mode-list{display:flex;flex-direction:column;gap:7px;margin-bottom:13px}
+.mode{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;font-size:13px;background:var(--panel-2)}
+.mode.selected{border-color:var(--accent);background:var(--accent-soft)}
+.mode input{margin-top:3px;accent-color:var(--accent)}
+.mode small{display:block;color:var(--muted);font-size:11.5px;margin-top:1px}
+.gen-result{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.gen-result p{font-family:var(--serif);font-size:14.5px;line-height:1.95;color:var(--ink);text-indent:2em;margin-bottom:.7em}
+.gen-banner{font-size:11.5px;color:var(--amber);margin-bottom:8px}
+.diff-item{border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin-bottom:10px;background:var(--panel)}
+.diff-item .di-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+.diff-old,.diff-new{font-family:var(--serif);font-size:13.5px;line-height:1.8;padding:7px 10px;border-radius:8px;margin-bottom:6px}
+.diff-old{background:var(--red-soft);color:var(--text)}
+.diff-new{background:var(--green-soft);color:var(--text)}
+.diff-old::before{content:"原稿  ";font-family:var(--sans);font-size:10.5px;color:var(--muted);}
+.diff-new::before{content:"建议  ";font-family:var(--sans);font-size:10.5px;color:var(--muted);}
+.diff-reason{font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.diff-act{display:flex;gap:6px;align-items:center}
+.diff-item.accepted{opacity:.7}
+.diff-item.accepted .diff-act{display:none}
+.diff-item.accepted .diff-state{display:inline;color:var(--green);font-size:12px}
+.diff-state{display:none}
+.diff-item.rejected{opacity:.55}
+.diff-item.rejected .diff-act{display:none}
+.diff-item.rejected .diff-state.reject{display:inline;color:var(--muted);font-size:12px}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);background:var(--ink);color:var(--panel);padding:9px 16px;border-radius:10px;font-size:12.5px;opacity:0;pointer-events:none;transition:.2s;z-index:200;max-width:80vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- idea incubator ---------- */
+/* ---------- story archive ---------- */
+.archive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.archive-grid .card h3{display:flex;align-items:center;gap:8px}
+
+/* ---------- outline editing ---------- */
+.mini-btn{border:1px solid var(--line);background:var(--panel-2);color:var(--muted);font-size:11px;border-radius:6px;padding:1px 6px;cursor:pointer;letter-spacing:0;font-family:var(--sans)}
+.mini-btn:hover{color:var(--text);border-color:var(--line-strong)}
+.ol-tip{font-size:11px;color:var(--muted);padding:10px 14px;border-top:1px solid var(--line);line-height:1.5}
+.ol-empty{font-size:11.5px;color:var(--muted);padding:4px 14px 10px}
+.chip-x{border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:11px;padding:0 0 0 2px;line-height:1}
+.chip-x:hover{color:var(--red)}
+.add-chip{background:transparent;border:1px dashed var(--line-strong);color:var(--muted);cursor:pointer}
+.add-chip:hover{color:var(--accent);border-color:var(--accent)}
+.chap .ol-actions{display:none;gap:1px;margin-left:auto}
+.chap:hover .ol-actions,.chap.active .ol-actions{display:flex}
+.chap .ol-actions button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:11px;padding:1px 4px;border-radius:5px}
+.chap .ol-actions button:hover{background:var(--panel-2);color:var(--text)}
+.ol-chap > span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- guide ---------- */
+.guide-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.guide-step h3{font-size:15px;margin:0 0 6px}
+.guide-step p{font-size:13px;color:var(--text);line-height:1.75;margin-bottom:8px}
+.gs-num{width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:13px;margin-bottom:8px}
+.guide-list{margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--muted);line-height:1.8}
+.guide-list b{color:var(--text)}
+.guide-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.guide-mini > div{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 11px}
+.guide-mini span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;margin-bottom:5px}
+.guide-mini b{display:block;font-size:13px;color:var(--ink)}
+.guide-mini small{font-size:11px;color:var(--muted);line-height:1.45}
+
+/* ---------- library ---------- */
+.proj{cursor:pointer}
+.proj:hover{background:rgba(255,255,255,.08)}
+.top-proj{cursor:pointer}
+.top-proj:hover{color:var(--accent)}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.lib-card{display:flex;gap:14px;cursor:pointer;transition:.15s;padding:14px}
+.lib-card:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.lib-card.current{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent), var(--shadow)}
+.lib-cover{width:64px;height:88px;flex:0 0 64px;border-radius:10px;display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:24px;font-weight:700;box-shadow:0 6px 14px rgba(30,20,15,.18)}
+.lib-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.lib-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lib-info h3{font-size:15px;margin:0}
+.lib-info p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.lib-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:2px}
+.lib-foot{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--accent);margin-top:4px}
+.lib-new{border:1.5px dashed var(--line-strong);background:var(--panel-2);display:flex;align-items:center;justify-content:center;gap:8px;min-height:118px;cursor:pointer;color:var(--muted);border-radius:14px;font-size:13px}
+.lib-new:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.lib-cover.sm{width:52px;height:72px;font-size:20px;flex-basis:52px}
+
+.idea-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.if-step{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;white-space:nowrap}
+.if-step:hover{color:var(--text)}
+.if-step.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.if-step.done{background:var(--green-soft);border-color:transparent;color:var(--green)}
+.if-arrow{color:var(--line-strong);font-size:11px}
+.idea-grid{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:14px;align-items:start}
+.idea-main{padding:18px 20px}
+.idea-side{padding:16px 18px;position:sticky;top:0}
+.idea-side h3{font-size:14px;margin-bottom:8px}
+.idea-side p{font-size:12.5px;line-height:1.75;color:var(--muted)}
+.idea-step{display:none}
+.idea-step.active{display:block}
+.idea-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.idea-head h2{font-size:18px}
+.idea-desc{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+.chat{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.bubble{max-width:86%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.7}
+.bubble.ai{background:var(--panel-2);border:1px solid var(--line);color:var(--text);align-self:flex-start}
+.bubble.me{background:var(--accent-soft);color:var(--accent);align-self:flex-end}
+.bubble small{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px}
+.choice-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.choice-card{border:1px solid var(--line);border-radius:11px;padding:11px 12px;cursor:pointer;background:var(--panel-2)}
+.choice-card:hover{border-color:var(--line-strong)}
+.choice-card.selected{border-color:var(--accent);background:var(--accent-soft)}
+.choice-card b{display:block;font-size:13px;color:var(--ink);margin-bottom:3px}
+.choice-card small{font-size:11.5px;color:var(--muted);line-height:1.55}
+.gen-list{display:flex;flex-direction:column;gap:7px;margin:10px 0 14px}
+.gen-item{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);font-size:12.5px}
+.gen-item input{margin-top:3px;accent-color:var(--accent)}
+.gen-item b{display:block;color:var(--ink);font-size:12.5px}
+.gen-item small{color:var(--muted);font-size:11.5px}
+.idea-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.outline-preview{border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-bottom:12px}
+.op-row{display:flex;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12.5px;align-items:flex-start}
+.op-row:last-child{border-bottom:0}
+.op-row .op-k{flex:0 0 78px;color:var(--muted);font-size:11.5px}
+.op-row .op-v{flex:1;min-width:0}
+.op-row .op-v b{color:var(--ink)}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1080px){
+  .write-grid{grid-template-columns:190px minmax(0,1fr) 300px}
+}
+@media (max-width: 920px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  .sidebar.open{transform:none}
+  .menu-btn{display:inline-flex}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .dash-grid,.two-col,.char-layout,.idea-grid{grid-template-columns:1fr}
+  .choice-cards{grid-template-columns:1fr}
+  .guide-steps{grid-template-columns:1fr}
+  .guide-mini{grid-template-columns:1fr 1fr}
+  .archive-grid{grid-template-columns:1fr}
+  .write-grid{grid-template-columns:1fr;height:auto;min-height:0}
+  .chap-tree{max-height:150px}
+  .editor-body{min-height:360px;padding:20px 18px}
+  .right-panel{max-height:460px}
+  .page-wrap{padding:16px 14px 26px}
+  .form-row{grid-template-columns:1fr}
+  .top-crumb{display:none}
+  .top-chip{display:none}
+  .ps-name{max-width:96px}
+  .top-title{font-size:15px}
+  .proj-menu{left:14px;right:14px;width:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">墨</div>
+      <div>
+        <div class="brand-name">墨舟 · 写作台</div>
+        <div class="brand-sub">长篇小说 AI 辅助 · 原型</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-group-label">开始</div>
+      <button class="nav-item" data-page="library" onclick="go('library')"><span class="nav-ic">▤</span>小说库</button>
+      <button class="nav-item active" data-page="dashboard" onclick="go('dashboard')"><span class="nav-ic">◈</span>今日待办</button>
+      <button class="nav-item" data-page="idea" onclick="go('idea')"><span class="nav-ic">✦</span>立项孵化</button>
+      <button class="nav-item" data-page="import" onclick="go('import')"><span class="nav-ic">⇪</span>导入素材</button>
+      <div class="nav-group-label">写作</div>
+      <button class="nav-item" data-page="write" onclick="go('write')"><span class="nav-ic">✎</span>写作台</button>
+      <button class="nav-item" data-page="outline" onclick="go('outline')"><span class="nav-ic">☰</span>大纲与节拍</button>
+      <div class="nav-group-label">资料</div>
+      <button class="nav-item" data-page="archive" onclick="go('archive')"><span class="nav-ic">◎</span>故事档案</button>
+      <button class="nav-item" data-page="settings" onclick="go('settings')"><span class="nav-ic">◫</span>设定库</button>
+      <button class="nav-item" data-page="characters" onclick="go('characters')"><span class="nav-ic">◉</span>人物卡</button>
+      <button class="nav-item" data-page="foreshadow" onclick="go('foreshadow')"><span class="nav-ic">⚑</span>伏笔账本</button>
+    </nav>
+    <div class="side-foot">
+      <div class="proj" onclick="go('library')" title="打开小说库">
+        <span class="proj-dot"></span>
+        <div>
+          <div class="proj-name">归墟 · 第一部</div>
+          <div class="proj-sub">第 1 卷 · 第 3 章</div>
+        </div>
+      </div>
+      <button class="theme-btn" onclick="go('guide')">? 使用指南 · 怎么用</button>
+      <button class="theme-btn" onclick="toggleTheme()">◐ 切换深色 / 浅色</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <button class="proj-switch" onclick="toggleProjMenu(event)" title="切换当前作品">
+        <span class="ps-cover" id="psCover">归</span>
+        <span class="ps-text"><span class="ps-label">当前作品</span><span class="ps-name" id="topProject">归墟 · 第一部</span></span>
+        <span class="ps-caret">▾</span>
+      </button>
+      <span class="top-divider"></span>
+      <div>
+        <div class="top-title" id="topTitle">今日待办</div>
+        <div class="top-crumb" id="topCrumb">今日待办</div>
+      </div>
+      <div class="top-spacer"></div>
+      <span class="top-chip" id="topChip">进度 · 第 1 卷 3/12 章</span>
+      <div class="avatar">Y</div>
+      <div class="proj-menu" id="projMenu"></div>
+    </header>
+
+    <div class="flow-bar" id="flowBar">
+      <button class="flow-step" data-flow="1" onclick="go('library')"><b>1</b> 立项 / 导入</button><span class="flow-arrow">→</span>
+      <button class="flow-step" data-flow="2" onclick="go('outline')"><b>2</b> 大纲与设定</button><span class="flow-arrow">→</span>
+      <button class="flow-step" data-flow="3" onclick="go('write')"><b>3</b> 写作 · 审校</button><span class="flow-arrow">→</span>
+      <button class="flow-step" data-flow="4" onclick="go('archive')"><b>4</b> 故事档案自动更新</button>
+      <span class="flow-current" id="flowCurrent">当前：今日待办</span>
+    </div>
+
+    <main class="page-wrap">
+
+      <!-- ============ STORY ARCHIVE ============ -->
+      <section class="page" id="page-archive">
+        <div class="section-title">
+          <h2>故事档案</h2>
+          <span class="hint">系统自动记住的「故事现在是什么样」</span>
+          <span style="flex:1"></span>
+          <button class="btn small ghost" onclick="go('characters')">人物卡</button>
+          <button class="btn small ghost" onclick="go('foreshadow')">伏笔账本</button>
+        </div>
+        <div class="callout accent" style="margin-bottom:14px">写完一章点「定稿」，系统会自动把变化记到这里：人物状态、伏笔、时间线一起更新，下一章的任务卡会自动带上。</div>
+        <div class="archive-grid">
+          <div class="card">
+            <h3>人物现在什么样 <button class="btn small ghost" style="margin-left:auto" onclick="go('characters')">查看 →</button></h3>
+            <div class="r-item clickable" onclick="openCharDrawer('su')"><span class="ic">木</span><div><b>苏木 · 二阶 · 内转</b><small>位置：初渡台 · 已知：顾衡在隐瞒一些事</small></div></div>
+            <div class="r-item clickable" onclick="openCharDrawer('gu')"><span class="ic">衡</span><div><b>顾衡 · 二阶（隐藏实力）</b><small>位置：观众席 · 已知：匿名消息来源</small></div></div>
+            <div class="hint" style="margin-top:6px">以上为第 3 章开始前的状态快照。</div>
+          </div>
+          <div class="card">
+            <h3>还有哪些伏笔没收 <button class="btn small ghost" style="margin-left:auto" onclick="go('foreshadow')">查看 →</button></h3>
+            <div class="r-item clickable" onclick="openFsDrawer('fs_001')"><span class="ic amber">◆</span><div><b>九纹混沌色，碑录无载</b><small>埋于第 1 章 · 计划第 20 章回收 · 未收</small></div></div>
+            <div class="r-item clickable" onclick="openFsDrawer('fs_002')"><span class="ic amber">◆</span><div><b>台下的灰袍人</b><small>埋于第 3 章 · 计划第 12 章回收 · 未收</small></div></div>
+            <div class="r-item clickable" onclick="openFsDrawer('fs_003')"><span class="ic amber">◆</span><div><b>顾衡手腕的旧伤</b><small>埋于第 2 章 · 计划第 8 章回收 · 未收</small></div></div>
+          </div>
+          <div class="card">
+            <h3>事情发生到哪了（时间线）</h3>
+            <ul class="timeline">
+              <li><b>第 1 章 · 觉醒</b><small>苏木在归墟认证中觉醒九纹混沌色，碑录无载。</small></li>
+              <li><b>第 2 章 · 碑录无载</b><small>结果异常；顾衡收到匿名消息「初渡台，别去」。</small></li>
+              <li><b>第 3 章 · 初渡台</b><small>（写作中）登上初渡台，参加初次试炼。</small></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>最近一次回写 <span class="pill gray">第 2 章定稿</span></h3>
+            <div class="chips" style="flex-direction:column;align-items:flex-start;gap:6px">
+              <span class="chip">人物状态：苏木 一阶 → 二阶</span>
+              <span class="chip">新伏笔：顾衡手腕的旧伤（fs_003）</span>
+              <span class="chip">时间线：新增 1 条事件</span>
+            </div>
+            <div class="hint" style="margin-top:8px">第 3 章定稿后会新增「台下的灰袍人」等记录。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ GUIDE ============ -->
+      <section class="page" id="page-guide">
+        <div class="section-title">
+          <h2>使用指南</h2>
+          <span class="hint">只需要记住一条主线</span>
+        </div>
+        <div class="guide-steps">
+          <div class="card guide-step">
+            <div class="gs-num">1</div>
+            <h3>选一本书</h3>
+            <p>在小说库里打开已有作品，或者新建一部；已有设定和旧稿也可以一次性导入。</p>
+            <div class="chips">
+              <button class="btn small ghost" onclick="go('library')">打开小说库</button>
+              <button class="btn small ghost" onclick="go('idea')">从想法新建</button>
+              <button class="btn small ghost" onclick="go('import')">导入素材</button>
+            </div>
+          </div>
+          <div class="card guide-step">
+            <div class="gs-num">2</div>
+            <h3>写一章：先看任务卡，再出稿</h3>
+            <p>进入写作台，右侧先看本章任务卡：目标、上章钩子、待埋伏笔、出场人物都在这里。然后选一种方式出稿：</p>
+            <ul class="guide-list">
+              <li><b>手写</b>：自己敲，直接写。</li>
+              <li><b>语音录入</b>：按住说话，自动落字。</li>
+              <li><b>一键写</b>：点一下生成整章草稿，再自己改。</li>
+            </ul>
+            <button class="btn small ghost" onclick="go('write')">进入写作台</button>
+          </div>
+          <div class="card guide-step">
+            <div class="gs-num">3</div>
+            <h3>改好 → 审校 → 定稿</h3>
+            <p>用 AI 润色逐条采纳或跳过；点「提交审校」检查设定冲突、人物 OOC、章末钩子。改完定稿，系统自动记账。</p>
+            <div class="chips">
+              <button class="btn small ghost" onclick="go('write');openModal('polishModal')">试试 AI 润色</button>
+              <button class="btn small ghost" onclick="go('write');runReview()">试试提交审校</button>
+            </div>
+          </div>
+          <div class="card guide-step">
+            <div class="gs-num">4</div>
+            <h3>系统替你记着：故事档案</h3>
+            <p>定稿后，人物状态、伏笔、时间线会自动更新到「故事档案」；下次写作任务卡会自动带上。这些都能在左侧「资料」里点开看详情。</p>
+            <div class="chips">
+              <button class="btn small ghost" onclick="go('archive')">故事档案</button>
+              <button class="btn small ghost" onclick="go('foreshadow')">伏笔账本</button>
+              <button class="btn small ghost" onclick="go('characters')">人物卡</button>
+              <button class="btn small ghost" onclick="go('settings')">设定库</button>
+            </div>
+          </div>
+        </div>
+        <div class="callout accent" style="margin-top:14px">不确定从哪开始？直接点「今日待办」里的「进入写作台」，把第 3 章写完试试。</div>
+      </section>
+
+      <!-- ============ LIBRARY ============ -->
+      <section class="page" id="page-library">
+        <div class="section-title">
+          <h2>小说库</h2>
+          <span class="hint">4 部作品</span>
+          <span style="flex:1"></span>
+          <button class="btn ghost" onclick="go('import')">导入已有作品</button>
+          <button class="btn primary" onclick="go('idea')">＋ 新建小说</button>
+        </div>
+        <div class="filter-bar">
+          <button class="fchip active" data-libfilter="all" onclick="libFilter(this,'all')">全部</button>
+          <button class="fchip" data-libfilter="ongoing" onclick="libFilter(this,'ongoing')">连载中</button>
+          <button class="fchip" data-libfilter="draft" onclick="libFilter(this,'draft')">草稿</button>
+          <button class="fchip" data-libfilter="done" onclick="libFilter(this,'done')">已完结</button>
+        </div>
+        <div class="lib-grid" id="libGrid">
+          <div class="card lib-card current" data-project="guixu" data-status="ongoing" onclick="openProject('guixu')">
+            <div class="lib-cover" style="background:linear-gradient(135deg,#2f6f5e,#1d4a3e)">归</div>
+            <div class="lib-info">
+              <div class="lib-top"><span class="pill green">连载中</span><span class="hint">玄幻 · 长篇</span></div>
+              <h3>归墟 · 第一部</h3>
+              <p>归墟开放第 18 年，少年苏木在认证中觉醒主宰血脉。</p>
+              <div class="lib-meta"><span>12,480 字</span><span>第 1 卷 · 3/12 章</span><span>今天</span></div>
+              <div class="progress"><i style="width:25%"></i></div>
+              <div class="lib-foot"><span>当前打开</span><span>继续写 →</span></div>
+            </div>
+          </div>
+
+          <div class="card lib-card" data-project="yanxia" data-status="draft" onclick="openProject('yanxia')">
+            <div class="lib-cover" style="background:linear-gradient(135deg,#6b4f8a,#3b2a56)">夜</div>
+            <div class="lib-info">
+              <div class="lib-top"><span class="pill gray">草稿</span><span class="hint">仙侠 · 长篇</span></div>
+              <h3>长夜将明</h3>
+              <p>一个守夜人捡到一盏不会灭的灯，灯里住着一位失忆的剑仙。</p>
+              <div class="lib-meta"><span>3,200 字</span><span>第 1 卷 · 1/20 章</span><span>昨天</span></div>
+              <div class="progress"><i style="width:5%"></i></div>
+              <div class="lib-foot"><span>打开 →</span><span>继续写 →</span></div>
+            </div>
+          </div>
+
+          <div class="card lib-card" data-project="xinghai" data-status="ongoing" onclick="openProject('xinghai')">
+            <div class="lib-cover" style="background:linear-gradient(135deg,#2c4f7c,#16283f)">星</div>
+            <div class="lib-info">
+              <div class="lib-top"><span class="pill green">连载中</span><span class="hint">科幻 · 长篇</span></div>
+              <h3>星海归途</h3>
+              <p>离开母星三百年的舰队，收到了一封来自地球的旧信。</p>
+              <div class="lib-meta"><span>86,400 字</span><span>第 3 卷 · 12/30 章</span><span>3 天前</span></div>
+              <div class="progress"><i style="width:40%"></i></div>
+              <div class="lib-foot"><span>打开 →</span><span>继续写 →</span></div>
+            </div>
+          </div>
+
+          <div class="card lib-card" data-project="chunri" data-status="done" onclick="openProject('chunri')">
+            <div class="lib-cover" style="background:linear-gradient(135deg,#b07a3a,#6f4420)">春</div>
+            <div class="lib-info">
+              <div class="lib-top"><span class="pill blue">已完结</span><span class="hint">都市 · 中篇</span></div>
+              <h3>春日备忘录</h3>
+              <p>一间开在老街尽头的小书店，和每周四来换书的女孩。</p>
+              <div class="lib-meta"><span>210,000 字</span><span>共 108 章</span><span>上周</span></div>
+              <div class="progress"><i style="width:100%"></i></div>
+              <div class="lib-foot"><span>打开 →</span><span>查看 →</span></div>
+            </div>
+          </div>
+
+          <div class="lib-new" onclick="go('idea');toast('从想法开始新建小说')">
+            <span style="font-size:20px">＋</span> 新建小说 · 从想法开始
+          </div>
+          <div class="lib-new" onclick="go('import')">
+            <span style="font-size:18px">⇪</span> 导入已有作品 / 设定库
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ IDEA INCUBATOR ============ -->
+      <section class="page" id="page-idea">
+        <div class="idea-flow">
+          <span class="if-step active" data-idea-step="1" onclick="ideaGo(1)">1 想法</span><span class="if-arrow">→</span>
+          <span class="if-step" data-idea-step="2" onclick="ideaGo(2)">2 AI 追问</span><span class="if-arrow">→</span>
+          <span class="if-step" data-idea-step="3" onclick="ideaGo(3)">3 要素卡</span><span class="if-arrow">→</span>
+          <span class="if-step" data-idea-step="4" onclick="ideaGo(4)">4 设定骨架</span><span class="if-arrow">→</span>
+          <span class="if-step" data-idea-step="5" onclick="ideaGo(5)">5 大纲</span>
+        </div>
+        <div class="idea-grid">
+          <div class="card idea-main">
+            <!-- step 1 -->
+            <div class="idea-step active" id="idea-1">
+              <div class="idea-head"><h2>你脑子里现在有什么？</h2></div>
+              <div class="idea-desc">先不管大纲和设定，把最想写的那句话、那个画面写下来就行。</div>
+              <textarea class="input" rows="5">我想写一个十八岁的少年，在归墟认证中觉醒了罕见的血脉，被各方势力盯上，跟着恩师一路成长的故事。</textarea>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+                <span class="chip">再加一个爽点</span><span class="chip">加一个反派</span><span class="chip">换个结局方向</span>
+              </div>
+              <div class="idea-actions">
+                <button class="btn primary" onclick="ideaGo(2)">开始追问 →</button>
+              </div>
+            </div>
+
+            <!-- step 2 -->
+            <div class="idea-step" id="idea-2">
+              <div class="idea-head"><h2>AI 追问：把想法问清楚</h2></div>
+              <div class="idea-desc">AI 像编辑一样提问，你只管回答，不用一次想全。</div>
+              <div class="chat">
+                <div class="bubble ai"><small>AI</small>主角是谁？一句话，不用名字也行。</div>
+                <div class="bubble me">一个十八岁的少年，在归墟认证里觉醒了罕见血脉。</div>
+                <div class="bubble ai"><small>AI</small>他想要什么？谁挡着他？代价是什么？</div>
+                <div class="bubble me">他想查清父母之死。各方势力盯着他的血脉，恩师也有自己的打算。</div>
+                <div class="bubble ai"><small>AI</small>你最想写的名场面是什么？希望读者读的时候什么感觉？</div>
+                <div class="bubble me">初渡台上一次亮出九纹混沌色；希望是爽、燃，又担心他被算计。</div>
+              </div>
+              <div class="idea-actions">
+                <button class="btn ghost" onclick="ideaGo(1)">← 上一步</button>
+                <button class="btn primary" onclick="ideaGo(3)">生成要素卡 →</button>
+              </div>
+            </div>
+
+            <!-- step 3 -->
+            <div class="idea-step" id="idea-3">
+              <div class="idea-head"><h2>要素卡</h2><span class="pill accent">AI 草案 · 可改</span></div>
+              <div class="idea-desc">一句话故事 + 核心矛盾 + 走向。大方向由你拍板。</div>
+              <div class="field"><label>一句话故事</label><textarea class="input" rows="3">2047 年，十八岁的苏木在归墟认证中觉醒主宰血脉，觉醒石九纹混沌色，碑录无载。各方势力都盯上了他，而恩师顾衡也有自己的棋局。</textarea></div>
+              <div class="form-row">
+                <div class="field"><label>核心矛盾</label><input class="input" value="父母的死因 + 所有人都看中他体内的血脉"></div>
+                <div class="field"><label>主角核心欲望</label><input class="input" value="查清父母之死，并活成自己能掌控的人"></div>
+              </div>
+              <div class="field"><label>爽点类型</label><div class="chips"><span class="chip b">觉醒打脸</span><span class="chip b">越阶反杀</span><span class="chip">师徒博弈</span></div></div>
+              <div class="field"><label>世界特殊规则</label><input class="input" value="归墟认证觉醒血脉；觉醒石以纹数 + 光色判定天赋"></div>
+              <div class="r-label" style="margin-top:14px">选一个走向（AI 给了 3 个）</div>
+              <div class="choice-cards">
+                <div class="choice-card selected" onclick="pickChoice(this)"><b>A · 师徒成长线</b><small>恩师真心教他，但立场不同；亲情与真相并重。</small></div>
+                <div class="choice-card" onclick="pickChoice(this)"><b>B · 双雄对决线</b><small>重点放在苏木与顾曜的正面碰撞，节奏更快。</small></div>
+                <div class="choice-card" onclick="pickChoice(this)"><b>C · 悬疑揭秘线</b><small>从父母之死切入，一步步揭开归墟与旧族的秘密。</small></div>
+              </div>
+              <div class="idea-actions">
+                <button class="btn ghost" onclick="ideaGo(2)">← 上一步</button>
+                <button class="btn primary" onclick="ideaGo(4)">确认要素，生成设定骨架 →</button>
+              </div>
+            </div>
+
+            <!-- step 4 -->
+            <div class="idea-step" id="idea-4">
+              <div class="idea-head"><h2>设定骨架</h2><span class="pill accent">AI 草案 · 勾选后入库</span></div>
+              <div class="idea-desc">从要素卡自动拆出的最小设定集。不用一次写全，随写随补。</div>
+              <div class="gen-list">
+                <label class="gen-item"><input type="checkbox" checked><div><b>世界规则 · 归墟认证与三重九阶</b><small>力量体系：一阶感知 → 九阶天域；神 / 体 / 气 三系。</small></div></label>
+                <label class="gen-item"><input type="checkbox" checked><div><b>规则 · 觉醒石</b><small>纹数 1–9 纹 + 光色等级，九纹混沌色极罕见。</small></div></label>
+                <label class="gen-item"><input type="checkbox" checked><div><b>势力 · 上古遗族</b><small>想重新掌回地球的旧族，对苏木有拉拢也有打压。</small></div></label>
+                <label class="gen-item"><input type="checkbox" checked><div><b>人物 · 苏木</b><small>主角。外冷内热、护短；主宰血脉，九纹混沌色。</small></div></label>
+                <label class="gen-item"><input type="checkbox" checked><div><b>人物 · 顾衡</b><small>恩师。真心帮苏木，但被高等能量侵蚀了判断。</small></div></label>
+                <label class="gen-item"><input type="checkbox" checked><div><b>人物 · 顾曜</b><small>关键对手，血脉更纯正，后期强夺成果。</small></div></label>
+                <label class="gen-item"><input type="checkbox" checked><div><b>地点 · 初渡台</b><small>初渡六区的试炼场，第一次公开试炼发生地。</small></div></label>
+              </div>
+              <div class="idea-actions">
+                <button class="btn ghost" onclick="ideaGo(3)">← 上一步</button>
+                <button class="btn ghost" onclick="toast('已再生一版设定骨架（原型演示）')">换一版</button>
+                <button class="btn primary" onclick="ideaGo(5)">生成大纲 →</button>
+              </div>
+            </div>
+
+            <!-- step 5 -->
+            <div class="idea-step" id="idea-5">
+              <div class="idea-head"><h2>大纲</h2><span class="pill accent">卷纲 → 章纲 → 节拍表</span></div>
+              <div class="idea-desc">先把第 1 卷展开，够写到卷末就行；后面可以逐卷补。</div>
+              <div class="outline-preview">
+                <div class="op-row"><span class="op-k">卷纲</span><span class="op-v"><b>第 1 卷 · 初渡</b><br>核心冲突：初渡认证与各方打量；卷末兑现：初渡台试炼，九纹混沌色公开亮相。</span></div>
+              </div>
+              <div class="outline-preview">
+                <div class="op-row"><span class="op-k">章纲</span><span class="op-v"><b>第 1 章 · 觉醒</b> — 归墟认证，觉醒血脉</span></div>
+                <div class="op-row"><span class="op-k"></span><span class="op-v"><b>第 2 章 · 碑录无载</b> — 结果异常，顾衡收到匿名消息</span></div>
+                <div class="op-row"><span class="op-k"></span><span class="op-v"><b>第 3 章 · 初渡台</b> — 第一次试炼，九纹混沌色</span></div>
+                <div class="op-row"><span class="op-k"></span><span class="op-v"><b>第 4 章 · 灰袍人</b> — 台下灰袍人登场</span></div>
+                <div class="op-row"><span class="op-k"></span><span class="op-v"><b>第 5 章 · 旧伤</b> — 顾衡手腕的旧伤</span></div>
+              </div>
+              <div class="outline-preview">
+                <div class="op-row"><span class="op-k">节拍表</span><span class="op-v"><b>第 3 章 · 类型：冲突</b><br>钩子：台下灰袍人<br>爽点：认证石亮起九纹<br>埋：fs_002 台下的灰袍人 · 收：fs_004 小姨的铁盒</span></div>
+              </div>
+              <div class="idea-actions">
+                <button class="btn ghost" onclick="ideaGo(4)">← 上一步</button>
+                <button class="btn ghost" onclick="go('outline')">在大纲里细看</button>
+                <button class="btn primary" onclick="finishIdea()">完成，进入写作台 →</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card idea-side">
+            <h3>这一步在做什么</h3>
+            <p id="ideaSideText">先抓住你最想写的那句话。</p>
+            <div class="callout" style="margin-top:10px" id="ideaSideHint">写得模糊没关系，下一步 AI 会追问。</div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="page active" id="page-dashboard">
+        <div class="cur-novel">
+          <div class="cur-cover" id="dashCover" style="background:linear-gradient(135deg,#2f6f5e,#1d4a3e)">归</div>
+          <div>
+            <div class="hint">当前作品</div>
+            <div class="cur-name" id="dashProject">归墟 · 第一部</div>
+          </div>
+          <span class="pill green" id="dashStatus">连载中</span>
+          <div style="flex:1"></div>
+          <button class="btn small ghost" onclick="go('library')">切换作品</button>
+        </div>
+        <div class="stats">
+          <div class="card stat clickable" onclick="go('write')" title="进入写作台"><div class="stat-label">总字数</div><div class="stat-val" id="statWords">12,480</div><div class="stat-sub" id="statWordsSub">今日 +0 字 · 目标 3000</div></div>
+          <div class="card stat clickable" onclick="go('write')" title="进入写作台"><div class="stat-label">当前进度</div><div class="stat-val" id="statProgress">第 1 卷 · 第 3 章</div><div class="stat-sub" id="statProgressSub">本卷共 12 章</div></div>
+          <div class="card stat clickable" onclick="go('foreshadow')" title="打开伏笔账本"><div class="stat-label">伏笔回收</div><div class="stat-val" id="statFs">1 / 5</div><div class="stat-sub" id="statFsSub">2 条待回收提醒</div></div>
+          <div class="card stat clickable" onclick="jumpToReview(2,'碑录无载')" title="定位到第 2 章审校结果"><div class="stat-label">最近审校</div><div class="stat-val" id="statReview" style="color:var(--red)">1 硬伤</div><div class="stat-sub" id="statReviewSub">第 2 章 · 2 条建议</div></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <h3>今日待办 <span class="hint">3 项</span></h3>
+            <ul class="todo">
+              <li><span class="dot amber"></span><div><b>埋设伏笔 · 「台下的灰袍人」</b><small>计划在第 3 章埋下 · fs_002</small></div><button class="btn small ghost" onclick="go('write')">去写</button></li>
+              <li><span class="dot red"></span><div><b>回收伏笔 · 「小姨留下的铁盒」</b><small>计划第 3 章回收 · fs_004</small></div><button class="btn small ghost" onclick="go('write')">去写</button></li>
+              <li><span class="dot accent"></span><div><b>更新人物状态 · 苏木、顾衡</b><small>第 3 章定稿后待确认</small></div><button class="btn small ghost" onclick="go('characters')">查看</button></li>
+            </ul>
+          </div>
+          <div class="card cta-card">
+            <div>
+              <div class="hint" style="margin-bottom:6px">继续写</div>
+              <div class="big" id="ctaChapter">第 1 卷 · 第 3 章<br>初渡台</div>
+              <div class="hint" style="margin-top:8px" id="ctaGoal">本章目标：苏木第一次登台试炼，展现异常天赋</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+              <button class="btn primary" onclick="go('write')">进入写作台</button>
+              <button class="btn ghost" onclick="go('idea')">从想法立项</button>
+              <button class="btn ghost" onclick="go('import')">导入素材</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <h3>结构信号 <span class="hint">不给绝对分，只给可解释提示</span></h3>
+            <div class="signal clickable" onclick="jumpToReview(2,'碑录无载')" title="定位到第 2 章审校结果"><span class="mark" style="color:var(--amber)">▲</span><div><b>第 2 章 · 章末无钩子</b><br><small class="hint">读完后缺少“想点下一章”的悬念，建议在结尾抛出新信息。</small></div></div>
+            <div class="signal clickable" onclick="go('outline')" title="打开大纲与节拍"><span class="mark" style="color:var(--amber)">▲</span><div><b>爽点间隔略长</b><br><small class="hint">第 1—2 章之间没有小的兑现点，考虑在第 2 章中段加一个。</small></div></div>
+            <div class="signal clickable" onclick="go('foreshadow')" title="打开伏笔账本"><span class="mark" style="color:var(--green)">●</span><div><b>伏笔回收正常</b><br><small class="hint">到期未收 0 条，积压 1 条（延后：郑崇的账本）。</small></div></div>
+          </div>
+          <div class="card">
+            <h3>最近审校 <span class="hint">第 2 章</span></h3>
+            <div class="review clickable" style="margin-bottom:8px;cursor:pointer" onclick="jumpToReview(2,'碑录无载')" title="定位到第 2 章审校结果">
+              <div class="rv-top"><span class="pill red">硬伤</span><span class="rv-title">数值口径不一致</span></div>
+              <div class="rv-desc">第 4 段「三纹觉醒石」与设定卡「九纹混沌色」不符。</div>
+            </div>
+            <div class="review clickable" style="margin-bottom:8px;cursor:pointer" onclick="jumpToReview(2,'碑录无载')" title="定位到第 2 章审校结果">
+              <div class="rv-top"><span class="pill amber">建议</span><span class="rv-title">展示而非告知</span></div>
+              <div class="rv-desc">「他非常愤怒」→ 用动作和神态展示。</div>
+            </div>
+            <button class="btn small ghost" onclick="jumpToReview(2,'碑录无载')">打开第 2 章审校结果</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ WRITE ============ -->
+      <section class="page" id="page-write">
+        <div class="write-guide">
+          <span class="wg-step"><b>1</b> 看右侧任务卡</span><span class="wg-arrow">→</span>
+          <span class="wg-step"><b>2</b> 出稿：手写 / 语音 / 一键写</span><span class="wg-arrow">→</span>
+          <span class="wg-step"><b>3</b> AI 润色</span><span class="wg-arrow">→</span>
+          <span class="wg-step"><b>4</b> 提交审校</span><span class="wg-arrow">→</span>
+          <span class="wg-step"><b>5</b> 定稿（自动回写故事档案）</span>
+          <span style="flex:1"></span>
+          <button class="btn small ghost" onclick="go('guide')">怎么用？</button>
+        </div>
+        <div class="write-grid">
+          <!-- chapter tree -->
+          <aside class="panel chap-tree">
+            <div class="panel-head"><span>章节</span><span class="hint" id="writeChapCount">7 章</span></div>
+            <div id="writeChapTree"></div>
+          </aside>
+
+          <!-- editor -->
+          <div class="panel editor-panel">
+            <div class="editor-head">
+              <div class="title-wrap">
+                <span class="chap-no" id="edChapNo">第 3 章</span>
+                <input class="chap-title" id="edTitle" value="初渡台" aria-label="章节标题" oninput="syncWriteTitle(this.value)">
+              </div>
+              <div class="editor-actions">
+                <button class="btn small soft" onclick="openModal('writeModal')">一键写</button>
+                <button class="btn small ghost" onclick="openModal('polishModal')">AI 润色</button>
+                <button class="btn small primary" onclick="runReview()">提交审校</button>
+              </div>
+            </div>
+            <div class="draft-banner" id="draftBanner" hidden><span>AI 草稿 · 请调整后定稿再入库</span><span class="hint" style="margin-left:auto">来源：一键写</span></div>
+            <div class="editor-body" id="editorBody" contenteditable="true" spellcheck="false">
+              <p>晨雾还没散尽，初渡台的青石阶上已经站满了人。</p>
+              <p>苏木把认证石握在掌心，石面冰凉，纹路却像活过来一样，在他指缝间缓缓游走。他心里很紧张，脸上却什么都没露出来。</p>
+              <p>“下一个。”台后有人喊。</p>
+              <p>他抬起头，往前迈了一步。</p>
+            </div>
+            <div class="editor-foot">
+              <span>字数 <b id="wordCount">0</b></span>
+              <span class="saved">已保存 · 刚刚</span>
+              <span class="hint">选中文本可使用 润色 / 改写 / 扩写</span>
+              <button class="btn small ghost" onclick="toast('语音录入已开始（原型演示）')">语音录入</button>
+            </div>
+          </div>
+
+          <!-- right panel -->
+          <aside class="panel right-panel">
+            <div class="rtabs">
+              <button class="rtab active" data-rtab="task" onclick="wtab('task')">任务卡</button>
+              <button class="rtab" data-rtab="chars" onclick="wtab('chars')">人物</button>
+              <button class="rtab" data-rtab="fs" onclick="wtab('fs')">伏笔</button>
+              <button class="rtab" data-rtab="set" onclick="wtab('set')">设定</button>
+              <button class="rtab" data-rtab="review" onclick="wtab('review')">审校 <span class="pill red" id="reviewBadge" style="margin-left:2px">3</span></button>
+            </div>
+            <div class="rbody">
+              <!-- task -->
+              <div class="rsec active" id="rsec-task">
+                <div class="r-block"><div class="r-label">本章目标</div><div class="r-text">苏木第一次登上初渡台，完成初次试炼，展现异常天赋。</div></div>
+                <div class="r-block"><div class="r-label">章节类型</div><div class="chips"><span class="chip b">冲突</span><span class="chip">铺垫</span></div></div>
+                <div class="r-block"><div class="r-label">上章结尾钩子</div><div class="r-text">顾衡把一则匿名消息交到苏木手里——“初渡台，别去。”</div></div>
+                <div class="r-block"><div class="r-label">待埋伏笔</div>
+                  <div class="r-item"><span class="ic amber">◆</span><div><b>台下的灰袍人</b><small>计划第 12 章回收 · fs_002</small></div></div>
+                </div>
+                <div class="r-block"><div class="r-label">待收伏笔</div>
+                  <div class="r-item"><span class="ic">✓</span><div><b>小姨留下的铁盒</b><small>计划本章回收 · fs_004</small></div></div>
+                </div>
+                <div class="r-block"><div class="r-label">相关设定</div><div class="chips"><span class="chip">三重九阶</span><span class="chip">初渡台</span><span class="chip">觉醒石</span></div></div>
+                <div class="callout" style="margin-top:6px">本次引用了 5 张设定卡 · 点击查看来源（原型）</div>
+              </div>
+
+              <!-- characters -->
+              <div class="rsec" id="rsec-chars">
+                <div class="r-item clickable" onclick="openCharDrawer('su')"><span class="ic">木</span><div><b>苏木</b><small>二阶 · 内转 · 初渡台<br>关系：顾衡（师徒）、苏小姨（亲人）<br>已知：顾衡在隐瞒一些事</small></div></div>
+                <div class="r-item clickable" onclick="openCharDrawer('gu')"><span class="ic">衡</span><div><b>顾衡</b><small>位置：观众席 · 二阶<br>关系：苏木（弟子）<br>已知：匿名消息来源</small></div></div>
+                <div class="callout">以上为第 3 章开始前的状态快照，写完定稿后自动更新。</div>
+              </div>
+
+              <!-- foreshadow -->
+              <div class="rsec" id="rsec-fs">
+                <div class="r-item clickable" onclick="openFsDrawer('fs_001')"><span class="ic amber">◆</span><div><b>九纹混沌色，碑录无载</b><small>埋设：第 1 章 · 回收：第 20 章 · 未收</small></div></div>
+                <div class="r-item clickable" onclick="openFsDrawer('fs_002')"><span class="ic amber">◆</span><div><b>台下的灰袍人</b><small>埋设：第 3 章 · 回收：第 12 章 · 未收</small></div></div>
+                <div class="r-item clickable" onclick="openFsDrawer('fs_004')"><span class="ic green" style="background:var(--green-soft);color:var(--green)">✓</span><div><b>小姨留下的铁盒</b><small>埋设：第 2 章 · 回收：第 3 章 · 待确认</small></div></div>
+                <div class="callout">定稿后会自动抽取新伏笔，确认后入账。</div>
+              </div>
+
+              <!-- settings -->
+              <div class="rsec" id="rsec-set">
+                <div class="r-item clickable" onclick="openSettingDrawer('sanshi')"><span class="ic blue">规</span><div><b>三重九阶</b><small>一阶感知 → 九阶天域；三系：神 / 体 / 气。</small></div></div>
+                <div class="r-item clickable" onclick="openSettingDrawer('chudu')"><span class="ic blue">地</span><div><b>初渡台</b><small>初渡六区试炼场，进入需认证。</small></div></div>
+                <div class="r-item clickable" onclick="openSettingDrawer('juexing')"><span class="ic blue">物</span><div><b>觉醒石</b><small>纹数 + 光色判定血脉等级。</small></div></div>
+                <div class="callout">速查：在编辑器里选中名词可弹出对应设定卡（原型）。</div>
+              </div>
+
+              <!-- review -->
+              <div class="rsec" id="rsec-review">
+                <div id="reviewEmpty" class="callout">还没有提交审校。点击右上角“提交审校”运行检查。</div>
+                <div id="reviewList" style="display:none">
+                  <div class="r-label">硬伤 · 1</div>
+                  <div class="review" data-rv>
+                    <div class="rv-top"><span class="pill red">硬伤</span><span class="rv-title">设定冲突</span><span class="hint">第 2 段</span></div>
+                    <div class="rv-desc">觉醒石纹数：正文写「三纹」，但设定卡记录苏木为「九纹混沌色」，以设定卡为准。</div>
+                    <div class="rv-quote">苏木把认证石握在掌心……</div>
+                    <div class="rv-act"><button class="btn small ghost" onclick="resolveReview(this,'采纳')">采纳</button><button class="btn small ghost" onclick="resolveReview(this,'忽略')">忽略</button><span class="rv-state"></span></div>
+                  </div>
+                  <div class="r-label">建议 · 2</div>
+                  <div class="review" data-rv>
+                    <div class="rv-top"><span class="pill amber">建议</span><span class="rv-title">章末无钩子</span><span class="hint">末段</span></div>
+                    <div class="rv-desc">读完没有“想点下一章”的悬念，建议在结尾抛出台下灰袍人的异常。</div>
+                    <div class="rv-act"><button class="btn small ghost" onclick="resolveReview(this,'采纳')">采纳</button><button class="btn small ghost" onclick="resolveReview(this,'忽略')">忽略</button><span class="rv-state"></span></div>
+                  </div>
+                  <div class="review" data-rv>
+                    <div class="rv-top"><span class="pill amber">建议</span><span class="rv-title">告知句</span><span class="hint">第 2 段</span></div>
+                    <div class="rv-desc">「他心里很紧张」是告知。可改为动作展示，见 AI 润色建议。</div>
+                    <div class="rv-quote">他心里很紧张，脸上却什么都没露出来。</div>
+                    <div class="rv-act"><button class="btn small ghost" onclick="resolveReview(this,'采纳')">采纳</button><button class="btn small ghost" onclick="resolveReview(this,'忽略')">忽略</button><span class="rv-state"></span></div>
+                  </div>
+                  <button class="btn primary" style="margin-top:10px" onclick="finalizeChapter()">定稿并回写故事档案</button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ OUTLINE ============ -->
+      <section class="page" id="page-outline">
+        <div class="two-col">
+          <aside class="panel ol-tree">
+            <div class="panel-head"><span>卷 / 章</span><button class="btn small soft" onclick="addVolume()">＋ 卷</button></div>
+            <div id="olList" style="overflow:auto"></div>
+            <div class="ol-tip">点章节编辑；悬停章节可 ↑ 上移 · ↓ 下移 · ✕ 删除；卷标题后的 ＋章 添加新章。</div>
+          </aside>
+          <div class="panel ol-form">
+            <div class="panel-head">
+              <span id="olTitle">第 3 章 · 初渡台</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn small ghost" onclick="deleteSelectedChapter()">删除本章</button>
+                <button class="btn small soft" onclick="toast('AI 已展开下一层：卷纲 → 章纲 → 节拍表（原型演示）')">AI 展开下一层</button>
+              </div>
+            </div>
+            <div class="panel-body" id="olFormBody">
+              <div class="form-row">
+                <div class="field"><label>章节标题</label><input class="input" id="olTitleInput" oninput="onOlField('title', this.value)"></div>
+                <div class="field"><label>所属卷（移动章节）</label><select id="olVolumeSelect" onchange="moveChapterToVolume(this.value)"></select></div>
+              </div>
+              <div class="field"><label>本章目标（一句话）</label><input class="input" id="olGoal" oninput="onOlField('goal', this.value)"></div>
+              <div class="form-row">
+                <div class="field"><label>章节类型</label>
+                  <select id="olType" onchange="onOlField('type', this.value)"><option>铺垫</option><option>冲突</option><option>升级</option><option>高潮</option><option>收束</option></select>
+                </div>
+                <div class="field"><label>章末钩子</label><input class="input" id="olHook" oninput="onOlField('hook', this.value)"></div>
+              </div>
+              <div class="field"><label>爽点 / 兑现</label><input class="input" id="olPayoff" oninput="onOlField('payoff', this.value)"></div>
+              <div class="form-row">
+                <div class="field"><label>待埋伏笔</label><div class="chips" id="olPlant"></div></div>
+                <div class="field"><label>待收伏笔</label><div class="chips" id="olResolve"></div></div>
+              </div>
+              <div class="field"><label>出场人物</label><div class="chips" id="olChars"></div></div>
+              <div class="callout amber" id="olImpact">变更影响：修改本章目标或节拍后，将影响后续章节的任务卡与伏笔计划。</div>
+              <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+                <button class="btn primary" onclick="saveOutline()">保存节拍</button>
+                <button class="btn ghost" onclick="generateTaskCard()">生成任务卡</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SETTINGS ============ -->
+      <section class="page" id="page-settings">
+        <div class="filter-bar">
+          <button class="fchip active" data-setfilter="all" onclick="setFilter(this,'all')">全部</button>
+          <button class="fchip" data-setfilter="rule" onclick="setFilter(this,'rule')">规则</button>
+          <button class="fchip" data-setfilter="faction" onclick="setFilter(this,'faction')">势力</button>
+          <button class="fchip" data-setfilter="place" onclick="setFilter(this,'place')">地理与物品</button>
+          <button class="fchip" data-setfilter="person" onclick="setFilter(this,'person')">人物档案</button>
+          <span style="flex:1"></span>
+          <button class="btn small primary" onclick="toast('新建设定卡（原型演示）')">＋ 新建卡片</button>
+        </div>
+        <div class="set-grid" id="setGrid">
+          <div class="card set-card" data-type="rule" data-set="sanshi" onclick="openSettingDrawer('sanshi')"><h4>三重九阶</h4><p>一阶感知、二阶内转、三阶筑体……九阶天域；神、体、气三系协同。</p><div class="set-meta"><span class="pill accent">规则</span><span class="set-src">来源：设定/01-规则</span><span class="set-more">详情 ›</span></div></div>
+          <div class="card set-card" data-type="rule" data-set="juexing" onclick="openSettingDrawer('juexing')"><h4>觉醒石</h4><p>纹数一至九纹，光色决定血脉等级；九纹混沌色极罕见。</p><div class="set-meta"><span class="pill accent">规则</span><span class="set-src">来源：设定/02-觉醒</span><span class="set-more">详情 ›</span></div></div>
+          <div class="card set-card" data-type="rule" data-set="shuangjie" onclick="openSettingDrawer('shuangjie')"><h4>双界契合度</h4><p>两界相互影响的程度，决定通道开启与维持的代价。</p><div class="set-meta"><span class="pill accent">规则</span><span class="set-src">来源：设定/03-通道</span><span class="set-more">详情 ›</span></div></div>
+          <div class="card set-card" data-type="place" data-set="chudu" onclick="openSettingDrawer('chudu')"><h4>初渡台</h4><p>初渡六区的试炼场，进入需要认证。台后由灰袍人主持流程。</p><div class="set-meta"><span class="pill blue">地理</span><span class="set-src">来源：设定/04-初渡六区</span><span class="set-more">详情 ›</span></div></div>
+          <div class="card set-card" data-type="place" data-set="taichu" onclick="openSettingDrawer('taichu')"><h4>太初晶</h4><p>器灵沉睡的载体，能与血脉共鸣，来历与归墟构造相关。</p><div class="set-meta"><span class="pill blue">物品</span><span class="set-src">来源：设定/05-器灵</span><span class="set-more">详情 ›</span></div></div>
+          <div class="card set-card" data-type="faction" data-set="shanggu" onclick="openSettingDrawer('shanggu')"><h4>上古遗族</h4><p>想重新掌回地球的旧族，对新血脉既有拉拢也有打压。</p><div class="set-meta"><span class="pill amber">势力</span><span class="set-src">来源：设定/06-势力</span><span class="set-more">详情 ›</span></div></div>
+          <div class="card set-card" data-type="person" onclick="openCharDrawer('su')"><h4>苏木</h4><p>主角。外冷内热、护短；觉醒九纹混沌色，主宰血脉。</p><div class="set-meta"><span class="pill green">人物</span><span class="set-src">来源：人物/苏木</span><span class="set-more">详情 ›</span></div></div>
+          <div class="card set-card" data-type="person" onclick="openCharDrawer('gu')"><h4>顾衡</h4><p>恩师。真心帮助苏木，也在漫长的研究中被高等能量磨损了判断。</p><div class="set-meta"><span class="pill green">人物</span><span class="set-src">来源：人物/顾衡</span><span class="set-more">详情 ›</span></div></div>
+        </div>
+      </section>
+
+      <!-- ============ CHARACTERS ============ -->
+      <section class="page" id="page-characters">
+        <div class="char-layout">
+          <aside class="panel char-list" id="charList">
+            <div class="char-row active" data-char="su" onclick="selectChar(this)"><div class="char-ava">木</div><div><b>苏木</b><small>主角 · 二阶</small></div></div>
+            <div class="char-row" data-char="gu" onclick="selectChar(this)"><div class="char-ava">衡</div><div><b>顾衡</b><small>恩师 · 二阶</small></div></div>
+            <div class="char-row" data-char="yao" onclick="selectChar(this)"><div class="char-ava">曜</div><div><b>顾曜</b><small>关键人物</small></div></div>
+            <div class="char-row" data-char="yi" onclick="selectChar(this)"><div class="char-ava">姨</div><div><b>苏小姨</b><small>亲人</small></div></div>
+            <div class="char-row" data-char="zheng" onclick="selectChar(this)"><div class="char-ava">郑</div><div><b>郑崇</b><small>地方势力</small></div></div>
+            <div class="char-row" data-char="li" onclick="selectChar(this)"><div class="char-ava">离</div><div><b>陆离</b><small>盟友</small></div></div>
+          </aside>
+          <div class="panel char-detail" id="charDetail"></div>
+        </div>
+      </section>
+
+      <!-- ============ FORESHADOW ============ -->
+      <section class="page" id="page-foreshadow">
+        <div class="filter-bar">
+          <button class="fchip active" data-fsfilter="all" onclick="fsFilter(this,'all')">全部 5</button>
+          <button class="fchip" data-fsfilter="open" onclick="fsFilter(this,'open')">未收 3</button>
+          <button class="fchip" data-fsfilter="done" onclick="fsFilter(this,'done')">已收 1</button>
+          <button class="fchip" data-fsfilter="later" onclick="fsFilter(this,'later')">延后 1</button>
+          <span style="flex:1"></span>
+          <button class="btn small primary" onclick="toast('新增伏笔（原型演示）')">＋ 新增伏笔</button>
+        </div>
+        <div class="card" style="padding:6px 10px">
+          <table class="fs-table">
+            <thead><tr><th>ID</th><th>内容</th><th>埋设章</th><th>计划回收</th><th>状态</th><th>关联</th></tr></thead>
+            <tbody id="fsBody">
+              <tr data-fs="open" onclick="openFsDrawer('fs_001')"><td>fs_001</td><td>九纹混沌色，碑录无载</td><td>第 1 章</td><td>第 20 章</td><td><span class="pill amber">未收</span></td><td>苏木 · 觉醒石</td></tr>
+              <tr data-fs="open" onclick="openFsDrawer('fs_002')"><td>fs_002</td><td>台下的灰袍人</td><td>第 3 章</td><td>第 12 章</td><td><span class="pill amber">未收</span></td><td>顾衡</td></tr>
+              <tr data-fs="open" onclick="openFsDrawer('fs_003')"><td>fs_003</td><td>顾衡手腕的旧伤</td><td>第 2 章</td><td>第 8 章</td><td><span class="pill amber">未收</span></td><td>顾衡</td></tr>
+              <tr data-fs="done" onclick="openFsDrawer('fs_004')"><td>fs_004</td><td>小姨留下的铁盒</td><td>第 2 章</td><td>第 3 章</td><td><span class="pill green">已收</span></td><td>苏木</td></tr>
+              <tr data-fs="later" onclick="openFsDrawer('fs_005')"><td>fs_005</td><td>郑崇的账本</td><td>第 1 章</td><td>第 30 章（延后）</td><td><span class="pill gray">延后</span></td><td>郑崇</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ IMPORT ============ -->
+      <section class="page" id="page-import">
+        <div class="steps">
+          <div class="step active" data-step="1"><span class="n">1</span>上传</div><span class="step-arrow">›</span>
+          <div class="step" data-step="2"><span class="n">2</span>解析</div><span class="step-arrow">›</span>
+          <div class="step" data-step="3"><span class="n">3</span>预览确认</div><span class="step-arrow">›</span>
+          <div class="step" data-step="4"><span class="n">4</span>完成</div>
+        </div>
+
+        <!-- step 1 -->
+        <div class="import-step active" id="imp-step-1">
+          <div class="card">
+            <div class="dropzone" onclick="importGo(2)">
+              <div class="dz-ic">⇪</div>
+              <b>拖入文件 / 文件夹 / zip</b>
+              <small>支持 .md .txt .docx .pdf .csv .xlsx .json · 也可以把整个知识库目录拖进来</small>
+            </div>
+            <div class="import-modes">
+              <button class="btn ghost" onclick="importGo(2)">粘贴文本</button>
+              <button class="btn ghost" onclick="toast('口述导入：对着麦克风讲，AI 边听边建卡（原型演示）')">口述导入</button>
+              <span style="flex:1"></span>
+              <span class="hint">示例：归墟知识库V2 文件夹</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- step 2 -->
+        <div class="import-step" id="imp-step-2">
+          <div class="card parse-box">
+            <h3 style="justify-content:center">正在解析「归墟知识库V2」</h3>
+            <div class="hint" id="parseHint">已识别 42 个文件，正在抽取设定卡、人物卡、大纲……</div>
+            <div class="progress bar"><i id="parseBar" style="width:10%"></i></div>
+            <div style="margin-top:14px"><button class="btn primary" id="parseDone" onclick="importGo(3)" disabled>查看解析结果</button></div>
+          </div>
+        </div>
+
+        <!-- step 3 -->
+        <div class="import-step" id="imp-step-3">
+          <div class="card" style="padding:12px 14px">
+            <div class="import-actions" style="margin-top:0;margin-bottom:10px">
+              <div><b>解析完成</b> <span class="hint">共 36 条可入库 · 1 条冲突 · 审阅后可合并</span></div>
+              <div style="display:flex;gap:8px">
+                <button class="btn small ghost" onclick="toast('只看冲突项（原型演示）')">只看冲突</button>
+                <button class="btn small primary" onclick="importGo(4)">全部确认</button>
+              </div>
+            </div>
+            <table class="import-table">
+              <thead><tr><th>类型</th><th>标题</th><th>来源</th><th>置信度</th><th>操作</th></tr></thead>
+              <tbody id="importRows">
+                <tr><td><span class="pill green">人物</span></td><td>苏木</td><td class="hint">人物/苏木.md</td><td>0.95</td><td><button class="btn small ghost" onclick="confirmRow(this)">确认</button></td></tr>
+                <tr><td><span class="pill accent">设定</span></td><td>三重九阶</td><td class="hint">规则/01-规则.md</td><td>0.91</td><td><button class="btn small ghost" onclick="confirmRow(this)">确认</button></td></tr>
+                <tr><td><span class="pill blue">大纲</span></td><td>第 1 卷 · 卷纲</td><td class="hint">主剧情/03-三幕推进.md</td><td>0.62</td><td><button class="btn small ghost" onclick="confirmRow(this)">确认</button></td></tr>
+                <tr class="conflict"><td><span class="pill green">人物</span></td><td>顾衡 <span class="conf-flag">⚠ 冲突</span></td><td class="hint">人物/顾衡.md</td><td>0.88</td><td><button class="btn small ghost" onclick="toast('请选择：保留新的 / 保留旧的 / 两版并存（原型）')">处理</button></td></tr>
+                <tr><td><span class="pill amber">势力</span></td><td>上古遗族</td><td class="hint">势力/上古遗族.md</td><td>0.84</td><td><button class="btn small ghost" onclick="confirmRow(this)">确认</button></td></tr>
+                <tr><td><span class="pill gray">笔记</span></td><td>灵感：灰袍人的身份</td><td class="hint">笔记/灵感.md</td><td>0.55</td><td><button class="btn small ghost" onclick="confirmRow(this)">确认</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- step 4 -->
+        <div class="import-step" id="imp-step-4">
+          <div class="card">
+            <h3>导入完成</h3>
+            <p class="hint" style="margin-bottom:12px">已入库：设定卡 18 · 人物卡 6 · 大纲 1 · 文本摘要 4 · 伏笔候选 2</p>
+            <div class="callout amber" style="margin-bottom:12px">
+              <b>导入体检报告</b><br>
+              · 没有伏笔账本 → <a href="#" onclick="go('foreshadow');return false;" style="color:var(--amber)">去建立</a><br>
+              · 人物实时状态为空 → <a href="#" onclick="go('characters');return false;" style="color:var(--amber)">补人物状态</a><br>
+              · 大纲缺卷末兑现点 → <a href="#" onclick="go('outline');return false;" style="color:var(--amber)">去补全</a>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn primary" onclick="go('write')">开始写第一章</button>
+              <button class="btn ghost" onclick="go('settings')">查看设定库</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ WRITE MODAL ============ -->
+<div class="modal-backdrop" id="writeModal" aria-hidden="true" onclick="backdropClose(event,'writeModal')">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>一键写 · 第 3 章 初渡台</h3>
+      <button class="modal-close" onclick="closeModal('writeModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="mode-list">
+        <label class="mode selected"><input type="radio" name="wmode" checked onchange="pickMode(this)"><span>整章草稿<small>按任务卡与节拍表生成完整一章</small></span></label>
+        <label class="mode"><input type="radio" name="wmode" onchange="pickMode(this)"><span>续写光标处<small>从当前光标位置继续往下写</small></span></label>
+        <label class="mode"><input type="radio" name="wmode" onchange="pickMode(this)"><span>重写选中段落<small>保持剧情，换一种写法</small></span></label>
+        <label class="mode"><input type="radio" name="wmode" onchange="pickMode(this)"><span>扩写片段<small>把一句话展开成一段</small></span></label>
+      </div>
+      <div class="callout">将载入：本章任务卡 · 节拍表 · 出场人物卡 · 风格样本 · 硬规则（不得改境界 / 生死等设定）</div>
+      <div class="gen-result" id="genResult" hidden>
+        <div class="gen-banner">AI 草稿 · 请调整后定稿（生成后会自动跑一次轻量审校）</div>
+        <p>台下的喧声忽然低了下去。</p>
+        <p>苏木站到台前，才发现石阶比自己想的高。风从谷口灌上来，吹得旗幡猎猎作响。</p>
+        <p>“把手放上去。”灰袍人没有抬头。</p>
+        <p>认证石亮起的一瞬，他听见人群里有人倒吸了一口冷气。</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" onclick="closeModal('writeModal')">取消</button>
+      <button class="btn primary" id="genBtn" onclick="generateDraft()">生成草稿</button>
+      <button class="btn ghost" id="regenBtn" hidden onclick="generateDraft()">换一版</button>
+      <button class="btn primary" id="insertBtn" hidden onclick="insertDraft()">插入正文</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ POLISH MODAL ============ -->
+<div class="modal-backdrop" id="polishModal" aria-hidden="true" onclick="backdropClose(event,'polishModal')">
+  <div class="modal wide" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>AI 润色 · 第 3 章 · 轻度</h3>
+      <button class="modal-close" onclick="closeModal('polishModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="callout" style="margin-bottom:12px">保留你的口吻 · 不改剧情事实 · 逐条接受或拒绝</div>
+      <div class="diff-item" id="diff1">
+        <div class="di-head"><span class="pill amber">展示而非告知</span><span class="hint">第 2 段</span></div>
+        <div class="diff-old">他心里很紧张，脸上却什么都没露出来。</div>
+        <div class="diff-new">他攥着认证石的手心沁出了汗，脸上什么都没露出来。</div>
+        <div class="diff-reason">把情绪写成动作，读者自己感受到紧张。</div>
+        <div class="diff-act">
+          <button class="btn small primary" onclick="polishAct(this,'accept')">采纳</button>
+          <button class="btn small ghost" onclick="polishAct(this,'reject')">跳过</button>
+          <span class="diff-state">已采纳</span><span class="diff-state reject">已跳过</span>
+        </div>
+      </div>
+      <div class="diff-item" id="diff2">
+        <div class="di-head"><span class="pill accent">轻度润色</span><span class="hint">第 2 段</span></div>
+        <div class="diff-old">苏木把认证石握在掌心，石面冰凉，纹路却像活过来一样，在他指缝间缓缓游走。</div>
+        <div class="diff-new">认证石在掌心凉得发沉，纹路却活了，顺着指缝慢慢游。</div>
+        <div class="diff-reason">压缩冗余，去掉“像……一样”的比喻套式，句子更利落。</div>
+        <div class="diff-act">
+          <button class="btn small primary" onclick="polishAct(this,'accept')">采纳</button>
+          <button class="btn small ghost" onclick="polishAct(this,'reject')">跳过</button>
+          <span class="diff-state">已采纳</span><span class="diff-state reject">已跳过</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" onclick="closeModal('polishModal')">关闭</button>
+      <button class="btn primary" onclick="polishAcceptAll()">全部采纳</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ONBOARDING GUIDE ============ -->
+<div class="modal-backdrop" id="guideModal" aria-hidden="true">
+  <div class="modal wide" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>欢迎使用 墨舟写作台</h3>
+      <button class="modal-close" onclick="closeGuide()">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13.5px;line-height:1.75;color:var(--text);margin-bottom:6px">不用记所有页面。你只需要记住一条主线：</p>
+      <div class="guide-mini">
+        <div><span>1</span><b>选一本书</b><small>小说库</small></div>
+        <div><span>2</span><b>写一章</b><small>任务卡 + 手写 / 语音 / 一键写</small></div>
+        <div><span>3</span><b>审校定稿</b><small>润色 → 审校 → 定稿</small></div>
+        <div><span>4</span><b>系统记账</b><small>人物 / 伏笔 / 时间线</small></div>
+      </div>
+      <div class="callout">左侧菜单已经按「开始 / 写作 / 资料」分好组；忘了随时点左下角「使用指南」。</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" onclick="closeGuide()">直接开始</button>
+      <button class="btn primary" onclick="closeGuide();go('guide')">查看详细指南</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DETAIL DRAWER ============ -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-kind" id="drawerKind"></div>
+      <h2 id="drawerTitle"></h2>
+    </div>
+    <button class="modal-close" onclick="closeDrawer()">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <button class="btn ghost" onclick="toast('编辑卡片（原型演示）')">编辑</button>
+    <button class="btn primary" onclick="closeDrawer()">关闭</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- navigation ---------- */
+const TITLES = {
+  guide: '使用指南', library: '小说库', dashboard: '今日待办', idea: '立项孵化', write: '写作台', outline: '大纲与节拍',
+  settings: '设定库', characters: '人物卡', foreshadow: '伏笔账本', archive: '故事档案', import: '导入素材'
+};
+const FLOW_MAP = { library:1, idea:1, import:1, dashboard:0, guide:0, outline:2, settings:2, write:3, foreshadow:4, characters:4, archive:4 };
+function go(page){
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+  document.getElementById('topTitle').textContent = TITLES[page] || page;
+  document.getElementById('topCrumb').textContent = TITLES[page] || page;
+  document.getElementById('sidebar').classList.remove('open');
+  const step = FLOW_MAP[page];
+  document.querySelectorAll('.flow-step').forEach(s => s.classList.toggle('active', Number(s.dataset.flow) === step));
+  const fc = document.getElementById('flowCurrent');
+  if (fc) fc.textContent = '当前：' + (TITLES[page] || page);
+  document.querySelector('.page-wrap').scrollTop = 0;
+}
+function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('open'); }
+function toggleTheme(){
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------- project library ---------- */
+const PROJECTS = {
+  guixu: { name:'归墟 · 第一部', letter:'归', cover:'linear-gradient(135deg,#2f6f5e,#1d4a3e)', status:'连载中', statusClass:'green', progress:'第 1 卷 · 第 3 章', chip:'第 1 卷 3/12 章', words:'12,480', wordsSub:'今日 +0 字 · 目标 3000', progressSub:'本卷共 12 章', fs:'1 / 5', fsSub:'2 条待回收提醒', review:'1 硬伤', reviewSub:'第 2 章 · 2 条建议', chapterLine:'第 1 卷 · 第 3 章', chapterName:'初渡台', goal:'本章目标：苏木第一次登台试炼，展现异常天赋' },
+  yanxia: { name:'长夜将明', letter:'夜', cover:'linear-gradient(135deg,#6b4f8a,#3b2a56)', status:'草稿', statusClass:'gray', progress:'第 1 卷 · 第 1 章', chip:'第 1 卷 1/20 章', words:'3,200', wordsSub:'今日 +0 字 · 目标 2000', progressSub:'本卷共 20 章', fs:'0 / 2', fsSub:'2 条待埋伏笔', review:'—', reviewSub:'尚未审校', chapterLine:'第 1 卷 · 第 1 章', chapterName:'守夜人', goal:'本章目标：守夜人捡到那盏不会灭的灯' },
+  xinghai: { name:'星海归途', letter:'星', cover:'linear-gradient(135deg,#2c4f7c,#16283f)', status:'连载中', statusClass:'green', progress:'第 3 卷 · 第 12 章', chip:'第 3 卷 12/30 章', words:'86,400', wordsSub:'今日 +2,100 字 · 目标 3000', progressSub:'本卷共 30 章', fs:'4 / 9', fsSub:'5 条待回收提醒', review:'2 硬伤', reviewSub:'第 12 章 · 4 条建议', chapterLine:'第 3 卷 · 第 12 章', chapterName:'旧信', goal:'本章目标：舰队截获来自地球的旧信' },
+  chunri: { name:'春日备忘录', letter:'春', cover:'linear-gradient(135deg,#b07a3a,#6f4420)', status:'已完结', statusClass:'blue', progress:'已完结', chip:'共 108 章', words:'210,000', wordsSub:'已完结 · 可导出', progressSub:'共 108 章', fs:'12 / 12', fsSub:'全部已回收', review:'0 硬伤', reviewSub:'第 108 章 · 已定稿', chapterLine:'番外', chapterName:'周四的书店', goal:'已完结，可查看或导出' }
+};
+let currentProject = 'guixu';
+function openProject(id){
+  const p = PROJECTS[id]; if (!p) return;
+  currentProject = id;
+  document.querySelectorAll('.lib-card').forEach(c => {
+    const isCur = c.dataset.project === id;
+    c.classList.toggle('current', isCur);
+    const foot = c.querySelector('.lib-foot span');
+    if (foot) foot.textContent = isCur ? '当前打开' : '打开 →';
+  });
+  document.querySelector('.proj-name').textContent = p.name;
+  document.querySelector('.proj-sub').textContent = p.progress;
+  document.getElementById('topProject').textContent = p.name;
+  document.getElementById('psCover').textContent = p.letter;
+  document.getElementById('psCover').style.background = p.cover;
+  document.getElementById('dashCover').textContent = p.letter;
+  document.getElementById('dashCover').style.background = p.cover;
+  document.getElementById('dashProject').textContent = p.name;
+  const ds = document.getElementById('dashStatus');
+  ds.textContent = p.status;
+  ds.className = 'pill ' + p.statusClass;
+  document.getElementById('topChip').textContent = '进度 · ' + p.chip;
+  document.getElementById('statWords').textContent = p.words;
+  document.getElementById('statWordsSub').textContent = p.wordsSub;
+  document.getElementById('statProgress').textContent = p.progress;
+  document.getElementById('statProgressSub').textContent = p.progressSub;
+  document.getElementById('statFs').textContent = p.fs;
+  document.getElementById('statFsSub').textContent = p.fsSub;
+  document.getElementById('statReview').textContent = p.review;
+  document.getElementById('statReviewSub').textContent = p.reviewSub;
+  document.getElementById('ctaChapter').innerHTML = p.chapterLine + '<br>' + p.chapterName;
+  document.getElementById('ctaGoal').textContent = p.goal;
+  renderProjMenu();
+  go('dashboard');
+  toast(id === 'guixu' ? '已打开《' + p.name + '》' : '已打开《' + p.name + '》（原型演示：写作台沿用《归墟》示例）');
+}
+function toggleProjMenu(e){
+  if (e) e.stopPropagation();
+  document.getElementById('projMenu').classList.toggle('open');
+}
+function renderProjMenu(){
+  let html = '<div class="pm-title">切换当前作品</div>';
+  Object.keys(PROJECTS).forEach(id => {
+    const p = PROJECTS[id];
+    html += '<button class="pm-item' + (id === currentProject ? ' active' : '') + '" onclick="openProject(\'' + id + '\');toggleProjMenu()">' +
+      '<span class="pm-cover" style="background:' + p.cover + '">' + p.letter + '</span>' +
+      '<span class="pm-info"><b>' + p.name + '</b><small>' + p.status + ' · ' + p.chip + '</small></span>' +
+      (id === currentProject ? '<span class="pm-check">✓</span>' : '') + '</button>';
+  });
+  html += '<div class="pm-foot"><button class="btn small ghost" style="flex:1" onclick="go(\'library\')">打开小说库</button><button class="btn small soft" style="flex:1" onclick="go(\'idea\')">＋ 新建小说</button></div>';
+  document.getElementById('projMenu').innerHTML = html;
+}
+document.addEventListener('click', e => {
+  const m = document.getElementById('projMenu');
+  if (m && m.classList.contains('open') && !m.contains(e.target) && !e.target.closest('.proj-switch')) m.classList.remove('open');
+});
+renderProjMenu();
+function libFilter(btn, status){
+  document.querySelectorAll('[data-libfilter]').forEach(b => b.classList.toggle('active', b === btn));
+  document.querySelectorAll('#libGrid .lib-card').forEach(c => {
+    c.style.display = (status === 'all' || c.dataset.status === status) ? '' : 'none';
+  });
+}
+
+/* ---------- idea incubator ---------- */
+const IDEA_SIDE = {
+  1: ['先抓住你最想写的那句话。', '写得模糊没关系，下一步 AI 会追问。'],
+  2: ['AI 用 5 个问题把想法收敛：主角、欲望、阻碍、代价、名场面。', '答案越具体，后面的要素卡越准。'],
+  3: ['AI 把回答整理成要素卡，并给 2–3 个走向。', '大方向由你选，AI 不替你拍板。'],
+  4: ['从要素卡自动拆出最小设定集：世界规则、势力、人物、地点。', '勾选要入库的卡片；之后可到「设定库」继续补。'],
+  5: ['AI 展开大纲：卷纲（核心冲突 + 兑现点）→ 章纲 → 节拍表。', '完成后写入大纲与设定库，然后进入写作台。']
+};
+function ideaGo(step){
+  document.querySelectorAll('.idea-step').forEach(s => s.classList.toggle('active', s.id === 'idea-' + step));
+  document.querySelectorAll('.if-step').forEach(s => {
+    const n = Number(s.dataset.ideaStep);
+    s.classList.toggle('active', n === step);
+    s.classList.toggle('done', n < step);
+  });
+  const side = IDEA_SIDE[step];
+  if (side) {
+    document.getElementById('ideaSideText').textContent = side[0];
+    document.getElementById('ideaSideHint').textContent = side[1];
+  }
+  document.querySelector('.page-wrap').scrollTop = 0;
+}
+function pickChoice(el){
+  document.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function finishIdea(){
+  toast('已写入设定库与大纲，进入写作台（原型演示）');
+  go('write');
+}
+
+/* ---------- write page ---------- */
+/* 章节树由 OUTLINE 动态渲染（见下方 outline 区块） */
+function wtab(id){
+  document.querySelectorAll('.rtab').forEach(t => t.classList.toggle('active', t.dataset.rtab === id));
+  document.querySelectorAll('.rsec').forEach(s => s.classList.toggle('active', s.id === 'rsec-' + id));
+}
+function runReview(){
+  document.getElementById('reviewEmpty').style.display = 'none';
+  document.getElementById('reviewList').style.display = 'block';
+  wtab('review');
+  toast('审校完成：发现 1 条硬伤，2 条建议');
+}
+function resolveReview(btn, state){
+  const item = btn.closest('.review');
+  item.classList.add('done');
+  const st = item.querySelector('.rv-state');
+  st.textContent = '已' + state;
+  item.querySelectorAll('.rv-act .btn').forEach(b => b.disabled = true);
+  toast('已' + state + '该建议');
+}
+
+/* ---------- jump from dashboard ---------- */
+function jumpToReview(no, title){
+  go('write');
+  let targetId = null, t = title;
+  OUTLINE.forEach(v => v.chapters.forEach(c => {
+    if (chapterNumber(c.id) === no) { targetId = c.id; t = c.title; }
+  }));
+  if (targetId) { currentWriteChapter = targetId; renderWriteTree(); }
+  document.getElementById('edChapNo').textContent = '第 ' + no + ' 章';
+  document.getElementById('edTitle').value = t;
+  document.getElementById('reviewEmpty').style.display = 'none';
+  document.getElementById('reviewList').style.display = 'block';
+  wtab('review');
+  toast('已定位到 第 ' + no + ' 章「' + t + '」的审校结果');
+}
+
+/* ---------- word count ---------- */
+const editorBody = document.getElementById('editorBody');
+function updateWordCount(){
+  const text = editorBody.innerText.replace(/\s/g, '');
+  document.getElementById('wordCount').textContent = text.length;
+}
+editorBody.addEventListener('input', updateWordCount);
+updateWordCount();
+
+/* ---------- modal helpers ---------- */
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  document.getElementById(id).setAttribute('aria-hidden', 'false');
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+  document.getElementById(id).setAttribute('aria-hidden', 'true');
+}
+function backdropClose(e, id){
+  if (e.target.id === id) closeModal(id);
+}
+
+/* ---------- one-click write ---------- */
+function pickMode(input){
+  document.querySelectorAll('#writeModal .mode').forEach(m => m.classList.remove('selected'));
+  input.closest('.mode').classList.add('selected');
+}
+function generateDraft(){
+  const genBtn = document.getElementById('genBtn');
+  const result = document.getElementById('genResult');
+  result.hidden = true;
+  genBtn.disabled = true;
+  genBtn.textContent = '生成中…';
+  document.getElementById('insertBtn').hidden = true;
+  document.getElementById('regenBtn').hidden = true;
+  setTimeout(() => {
+    genBtn.disabled = false;
+    genBtn.textContent = '生成草稿';
+    result.hidden = false;
+    document.getElementById('insertBtn').hidden = false;
+    document.getElementById('regenBtn').hidden = false;
+    toast('草稿已生成（原型演示）');
+  }, 1000);
+}
+function insertDraft(){
+  editorBody.innerHTML =
+    '<p>台下的喧声忽然低了下去。</p>' +
+    '<p>苏木站到台前，才发现石阶比自己想的高。风从谷口灌上来，吹得旗幡猎猎作响。</p>' +
+    '<p>“把手放上去。”灰袍人没有抬头。</p>' +
+    '<p>认证石亮起的一瞬，他听见人群里有人倒吸了一口冷气。</p>';
+  document.getElementById('draftBanner').hidden = false;
+  updateWordCount();
+  closeModal('writeModal');
+  toast('草稿已插入正文，请调整后定稿');
+}
+
+/* ---------- polish ---------- */
+function polishAct(btn, action){
+  const item = btn.closest('.diff-item');
+  item.classList.add(action === 'accept' ? 'accepted' : 'rejected');
+  toast(action === 'accept' ? '已采纳' : '已跳过');
+}
+function polishAcceptAll(){
+  document.querySelectorAll('#polishModal .diff-item').forEach(i => i.classList.add('accepted'));
+  closeModal('polishModal');
+  toast('已采纳 2 处润色建议');
+}
+
+/* ---------- outline (data + CRUD + sync) ---------- */
+const OUTLINE = [
+  { id:'v1', title:'第一卷 · 初渡', chapters:[
+    { id:'c1', title:'觉醒', goal:'归墟认证，觉醒血脉', type:'铺垫', hook:'认证石亮起九纹', payoff:'觉醒主宰血脉', plant:['九纹混沌色'], resolve:[], characters:['苏木'] },
+    { id:'c2', title:'碑录无载', goal:'结果异常，各方注意到苏木', type:'冲突', hook:'顾衡收到匿名消息', payoff:'碑录查无此人', plant:['顾衡手腕的旧伤'], resolve:[], characters:['苏木','顾衡'] },
+    { id:'c3', title:'初渡台', goal:'苏木第一次登上初渡台，完成初次试炼，展现异常天赋', type:'冲突', hook:'台下有人低声说：九纹混沌色，碑录上从没出现过。', payoff:'苏木在众人面前点亮认证石，纹路游走，引来惊呼。', plant:['台下的灰袍人'], resolve:['小姨留下的铁盒'], characters:['苏木','顾衡'] },
+    { id:'c4', title:'灰袍人', goal:'灰袍人走近苏木，留下试探', type:'铺垫', hook:'灰袍人摘下兜帽', payoff:'苏木识破试探', plant:[], resolve:[], characters:['苏木'] },
+    { id:'c5', title:'旧伤', goal:'顾衡的旧伤引起苏木怀疑', type:'冲突', hook:'顾衡遮住手腕', payoff:'师徒第一次暗中交锋', plant:['顾衡的旧伤'], resolve:[], characters:['苏木','顾衡'] }
+  ]},
+  { id:'v2', title:'第二卷 · 雾汀', chapters:[
+    { id:'c6', title:'雾汀河谷', goal:'苏木前往雾汀河谷', type:'铺垫', hook:'河谷里的雾有异样', payoff:'新的伙伴登场', plant:[], resolve:[], characters:['苏木'] },
+    { id:'c7', title:'悬桥', goal:'悬桥遭遇袭击', type:'冲突', hook:'桥下有人', payoff:'第一次越阶反杀', plant:[], resolve:[], characters:['苏木'] }
+  ]}
+];
+let olSelected = 'c3';
+let currentWriteChapter = 'c3';
+const finalized = {};
+function isChapterDone(id){ return id === 'c1' || id === 'c2' || !!finalized[id]; }
+
+function findChapter(id){
+  for (const v of OUTLINE) {
+    const idx = v.chapters.findIndex(c => c.id === id);
+    if (idx >= 0) return { vol: v, ch: v.chapters[idx], idx };
+  }
+  return null;
+}
+function chapterNumber(id){
+  let n = 0;
+  for (const v of OUTLINE) {
+    for (const c of v.chapters) {
+      n++;
+      if (c.id === id) return n;
+    }
+  }
+  return n;
+}
+function renderOutlineTree(){
+  const el = document.getElementById('olList');
+  if (!el) return;
+  let html = '';
+  OUTLINE.forEach(v => {
+    html += '<div class="vol-row"><span>' + v.title + '</span><span style="display:flex;gap:4px;align-items:center;letter-spacing:0">' +
+      '<button class="mini-btn" onclick="addChapter(\'' + v.id + '\')">＋章</button>' +
+      '<button class="mini-btn" onclick="deleteVolume(\'' + v.id + '\')" title="删除空卷">✕</button></span></div>';
+    v.chapters.forEach(c => {
+      const no = String(chapterNumber(c.id)).padStart(2, '0');
+      html += '<div class="chap ol-chap' + (c.id === olSelected ? ' active' : '') + '" data-ch="' + c.id + '" onclick="olSelectId(\'' + c.id + '\')">' +
+        '<span class="no">' + no + '</span><span>' + (c.title || '未命名章节') + '</span>' +
+        '<span class="ol-actions" onclick="event.stopPropagation()">' +
+          '<button title="上移" onclick="moveChapter(\'' + c.id + '\', -1)">↑</button>' +
+          '<button title="下移" onclick="moveChapter(\'' + c.id + '\', 1)">↓</button>' +
+          '<button title="删除" onclick="deleteChapter(\'' + c.id + '\')">✕</button>' +
+        '</span></div>';
+    });
+    if (v.chapters.length === 0) html += '<div class="ol-empty">空卷：点「＋章」添加章节</div>';
+  });
+  el.innerHTML = html || '<div class="ol-empty">还没有章节</div>';
+}
+function renderWriteTree(){
+  const el = document.getElementById('writeChapTree');
+  if (!el) return;
+  let html = '';
+  let total = 0;
+  OUTLINE.forEach(v => {
+    let done = 0;
+    v.chapters.forEach(c => { if (isChapterDone(c.id)) done++; });
+    html += '<div class="vol-row"><span>' + v.title + '</span><span>' + done + ' / ' + v.chapters.length + '</span></div>';
+    v.chapters.forEach(c => {
+      total++;
+      const no = String(chapterNumber(c.id)).padStart(2, '0');
+      let cls = 'chap';
+      let st = '○';
+      if (isChapterDone(c.id)) { cls += ' done'; st = '✓'; }
+      else if (c.id === 'c3' && v === OUTLINE[0]) { cls += ' writing'; st = '●'; }
+      if (c.id === currentWriteChapter) cls += ' active';
+      html += '<div class="' + cls + '" data-ch="' + c.id + '" onclick="selectChapterById(\'' + c.id + '\')"><span class="no">' + no + '</span><span>' + (c.title || '未命名章节') + '</span><span class="st">' + st + '</span></div>';
+    });
+  });
+  el.innerHTML = html;
+  const cnt = document.getElementById('writeChapCount');
+  if (cnt) cnt.textContent = total + ' 章';
+}
+function selectChapterById(id){
+  const info = findChapter(id); if (!info) return;
+  currentWriteChapter = id;
+  renderWriteTree();
+  document.getElementById('edChapNo').textContent = '第 ' + chapterNumber(id) + ' 章';
+  document.getElementById('edTitle').value = info.ch.title;
+  toast('已切换到第 ' + chapterNumber(id) + ' 章「' + info.ch.title + '」（原型演示）');
+}
+function syncWriteTitle(v){
+  const info = findChapter(currentWriteChapter); if (!info) return;
+  info.ch.title = v;
+  renderWriteTree();
+  renderOutlineTree();
+  if (olSelected === currentWriteChapter) renderOutlineForm();
+}
+function renderChipList(containerId, arr, field){
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = arr.map((t, i) => '<span class="chip b">' + t + '<button class="chip-x" title="移除" onclick="removeOlChip(\'' + field + '\',' + i + ')">×</button></span>').join('') +
+    '<button class="chip add-chip" onclick="addOlChip(\'' + field + '\')">＋ 添加</button>';
+}
+function renderOutlineForm(){
+  const info = findChapter(olSelected);
+  const titleEl = document.getElementById('olTitle');
+  if (!info) {
+    titleEl.textContent = '未选择章节';
+    ['olTitleInput','olGoal','olHook','olPayoff'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+    ['olPlant','olResolve','olChars'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; });
+    const vs = document.getElementById('olVolumeSelect'); if (vs) vs.innerHTML = '';
+    return;
+  }
+  const ch = info.ch;
+  titleEl.textContent = '第 ' + chapterNumber(ch.id) + ' 章 · ' + (ch.title || '未命名章节');
+  document.getElementById('olTitleInput').value = ch.title || '';
+  document.getElementById('olGoal').value = ch.goal || '';
+  document.getElementById('olHook').value = ch.hook || '';
+  document.getElementById('olPayoff').value = ch.payoff || '';
+  document.getElementById('olType').value = ch.type || '铺垫';
+  const volSel = document.getElementById('olVolumeSelect');
+  volSel.innerHTML = OUTLINE.map(v => '<option value="' + v.id + '">' + v.title + '</option>').join('');
+  volSel.value = info.vol.id;
+  renderChipList('olPlant', ch.plant, 'plant');
+  renderChipList('olResolve', ch.resolve, 'resolve');
+  renderChipList('olChars', ch.characters, 'characters');
+}
+function olSelectId(id){
+  olSelected = id;
+  renderOutlineTree();
+  renderOutlineForm();
+}
+function onOlField(field, value){
+  const info = findChapter(olSelected); if (!info) return;
+  info.ch[field] = value;
+  if (field === 'title') {
+    document.getElementById('olTitle').textContent = '第 ' + chapterNumber(info.ch.id) + ' 章 · ' + (value || '未命名章节');
+    renderOutlineTree();
+    renderWriteTree();
+  }
+}
+function addOlChip(field){
+  const info = findChapter(olSelected); if (!info) return;
+  const labels = { plant:'待埋伏笔', resolve:'待收伏笔', characters:'出场人物' };
+  const val = prompt('添加' + labels[field] + '（输入名称）');
+  if (!val || !val.trim()) return;
+  info.ch[field].push(val.trim());
+  renderOutlineForm();
+  toast('已添加：' + val.trim());
+}
+function removeOlChip(field, i){
+  const info = findChapter(olSelected); if (!info) return;
+  info.ch[field].splice(i, 1);
+  renderOutlineForm();
+}
+function addChapter(vid){
+  const v = OUTLINE.find(x => x.id === vid); if (!v) return;
+  const id = 'c' + Date.now();
+  v.chapters.push({ id, title:'未命名章节', goal:'', type:'铺垫', hook:'', payoff:'', plant:[], resolve:[], characters:[] });
+  olSelected = id;
+  renderOutlineTree(); renderOutlineForm(); renderWriteTree();
+  const t = document.getElementById('olTitleInput');
+  if (t) { t.focus(); t.select(); }
+  toast('已新增章节，请填写标题与目标');
+}
+function deleteChapter(id){
+  const info = findChapter(id); if (!info) return;
+  info.vol.chapters.splice(info.idx, 1);
+  if (olSelected === id) {
+    let first = null;
+    OUTLINE.forEach(v => { if (!first && v.chapters.length) first = v.chapters[0].id; });
+    olSelected = first;
+  }
+  if (currentWriteChapter === id) {
+    currentWriteChapter = olSelected;
+    const c = olSelected ? findChapter(olSelected) : null;
+    document.getElementById('edChapNo').textContent = c ? '第 ' + chapterNumber(c.ch.id) + ' 章' : '—';
+    document.getElementById('edTitle').value = c ? c.ch.title : '';
+  }
+  renderOutlineTree(); renderOutlineForm(); renderWriteTree();
+  toast('已删除章节');
+}
+function deleteSelectedChapter(){
+  if (!olSelected) { toast('没有选中的章节'); return; }
+  deleteChapter(olSelected);
+}
+function moveChapter(id, dir){
+  const info = findChapter(id); if (!info) return;
+  const arr = info.vol.chapters, i = info.idx, j = i + dir;
+  if (j < 0 || j >= arr.length) { toast(dir < 0 ? '已经在卷首' : '已经在卷尾'); return; }
+  [arr[i], arr[j]] = [arr[j], arr[i]];
+  renderOutlineTree(); renderWriteTree(); renderOutlineForm();
+  toast('已调整章节顺序');
+}
+function moveChapterToVolume(vid){
+  const info = findChapter(olSelected); if (!info) return;
+  const target = OUTLINE.find(v => v.id === vid);
+  if (!target || target === info.vol) return;
+  info.vol.chapters.splice(info.idx, 1);
+  target.chapters.push(info.ch);
+  renderOutlineTree(); renderWriteTree(); renderOutlineForm();
+  toast('已移动到「' + target.title + '」');
+}
+function addVolume(){
+  const name = prompt('新卷名称', '第 ' + (OUTLINE.length + 1) + ' 卷 · 新卷');
+  if (!name || !name.trim()) return;
+  OUTLINE.push({ id:'v' + Date.now(), title:name.trim(), chapters:[] });
+  renderOutlineTree();
+  toast('已新增卷：' + name.trim());
+}
+function deleteVolume(vid){
+  const idx = OUTLINE.findIndex(v => v.id === vid); if (idx < 0) return;
+  if (OUTLINE[idx].chapters.length > 0) { toast('卷里还有章节，请先把章节移走或删除'); return; }
+  OUTLINE.splice(idx, 1);
+  renderOutlineTree(); renderOutlineForm(); renderWriteTree();
+  toast('已删除空卷');
+}
+function saveOutline(){
+  renderOutlineTree(); renderWriteTree();
+  toast('节拍已保存（原型演示）');
+}
+function finalizeChapter(){
+  finalized[currentWriteChapter] = true;
+  document.getElementById('draftBanner').hidden = true;
+  renderWriteTree();
+  const info = findChapter(currentWriteChapter);
+  const name = info ? info.ch.title : '本章';
+  toast('「' + name + '」已定稿：人物状态、伏笔、时间线已写入故事档案（原型演示）');
+}
+function generateTaskCard(){
+  const info = findChapter(olSelected);
+  if (info) { currentWriteChapter = info.ch.id; }
+  go('write');
+  if (info) {
+    renderWriteTree();
+    document.getElementById('edChapNo').textContent = '第 ' + chapterNumber(info.ch.id) + ' 章';
+    document.getElementById('edTitle').value = info.ch.title;
+  }
+  toast('已按本章节拍生成任务卡（原型演示）');
+}
+function initOutline(){
+  renderOutlineTree();
+  renderOutlineForm();
+  renderWriteTree();
+}
+
+/* ---------- settings filter ---------- */
+function setFilter(btn, type){
+  document.querySelectorAll('[data-setfilter]').forEach(b => b.classList.toggle('active', b === btn));
+  document.querySelectorAll('#setGrid .set-card').forEach(c => {
+    c.style.display = (type === 'all' || c.dataset.type === type) ? '' : 'none';
+  });
+}
+
+/* ---------- characters ---------- */
+const CHARS = {
+  su: {
+    name:'苏木', role:'主角 · 主宰血脉', tags:['外冷内热','护短','话少，一针见血','九纹混沌色'],
+    summary:'十八岁在归墟认证中觉醒主宰血脉，觉醒石九纹混沌色，碑录无载。外冷内热、护短，对身边的人格外在意。',
+    arc:'从一阶感知走到九阶天域，查清父母之死，识破顾衡的局，最终正面打穿蜕变后的顾曜。',
+    kv:[['境界','二阶 · 内转'],['位置','初渡台'],['关系','顾衡（师徒）· 苏小姨（亲人）'],['已知','顾衡在隐瞒一些事'],['持有物','认证石 · 小姨的铁盒']],
+    history:[['第 1 章','一阶 · 临江','觉醒九纹混沌色，碑录无载'],['第 3 章','二阶 · 初渡台','登上初渡台，参加初次试炼']],
+    source:'人物/苏木.md · 第 1 段', confidence:'0.95'
+  },
+  gu: {
+    name:'顾衡', role:'恩师', tags:['温和','耐心','有原则','被高等能量侵蚀'],
+    summary:'苏木的恩师。真心帮助苏木，但长期研究高等能量，意识被一点点侵蚀，判断力和边界感被磨损。',
+    arc:'从未想过害苏木，却在侵蚀中越走越偏；狱中最后清醒的那一刻，才是真正属于他自己的顾衡。',
+    kv:[['境界','二阶（隐藏实力）'],['位置','观众席'],['关系','苏木（弟子）'],['已知','匿名消息的秘密来源'],['持有物','一封没有署名的信']],
+    history:[['第 1 章','二阶 · 临江','收苏木为徒'],['第 2 章','二阶 · 临江','留下“初渡台，别去”的匿名消息']],
+    source:'人物/顾衡.md · 第 2 段', confidence:'0.93'
+  },
+  yao: {
+    name:'顾曜', role:'关键人物', tags:['血脉更纯正','隐藏极深'],
+    summary:'与顾衡有血缘关联，血脉比顾衡更纯正。第一个蜕变为更高生命体的不是顾衡，而是他。',
+    arc:'前期隐藏，后期强夺成果，成为终局之战的对手。',
+    kv:[['境界','未知'],['位置','未登场'],['关系','与顾衡有血缘关联'],['已知','尚无'],['持有物','—']],
+    history:[['未登场','—','第 12 年后才真正现身（大纲备注）']],
+    source:'人物/顾曜.md · 第 1 段', confidence:'0.88'
+  },
+  yi: {
+    name:'苏小姨', role:'亲人', tags:['照顾苏木','留下铁盒'],
+    summary:'在苏木父母去世后照顾他，时间不多但很关心他。留下了一个语焉不详的铁盒。',
+    arc:'早早退场，但留下的铁盒是苏木追查父母之死的第一条线索。',
+    kv:[['境界','—'],['位置','临江'],['关系','苏木（亲人）'],['已知','父母之死另有隐情'],['持有物','铁盒（已被苏木拿到）']],
+    history:[['第 2 章','临江','留下铁盒，语焉不详']],
+    source:'人物/苏小姨.md · 第 1 段', confidence:'0.9'
+  },
+  zheng: {
+    name:'郑崇', role:'地方势力', tags:['精明','账本'],
+    summary:'当地利益集团的一员，与顾衡有往来。手里有一本记着交易的账本。',
+    arc:'前期若隐若现，账本是揭开地方利益链的钥匙。',
+    kv:[['境界','—'],['位置','临江'],['关系','与顾衡有往来'],['已知','账本里有交易记录'],['持有物','账本']],
+    history:[['第 1 章','临江','账本首次被提及']],
+    source:'人物/郑崇.md · 第 1 段', confidence:'0.86'
+  },
+  li: {
+    name:'陆离', role:'盟友', tags:['沉稳','知道得多'],
+    summary:'苏木的盟友，了解上古遗族的部分动向，计划第 5 章登场。',
+    arc:'前期提供情报，中期成为并肩的伙伴。',
+    kv:[['境界','一阶'],['位置','初渡六区'],['关系','苏木（盟友）'],['已知','上古遗族的部分动向'],['持有物','—']],
+    history:[['未登场','—','计划第 5 章登场']],
+    source:'人物/陆离.md · 第 1 段', confidence:'0.82'
+  }
+};
+function renderChar(key){
+  const c = CHARS[key];
+  return '<div class="char-head"><div class="char-ava" style="width:44px;height:44px;font-size:18px;border-radius:12px">' + c.name.slice(0,1) + '</div><div><h2>' + c.name + '</h2><div class="hint">' + c.role + '</div></div>' +
+    '<button class="btn small ghost" style="margin-left:auto" onclick="openCharDrawer(\'' + key + '\')">查看完整档案</button></div>' +
+    '<div class="chips" style="margin-bottom:16px">' + c.tags.map(t => '<span class="chip b">' + t + '</span>').join('') + '</div>' +
+    '<div class="r-label">当前状态（第 3 章快照）</div><dl class="kv">' + c.kv.map(([k,v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl>' +
+    '<div class="r-label">状态历史</div><ul class="timeline">' + c.history.map(([ch, state, note]) => '<li><b>' + ch + ' · ' + state + '</b><small>' + note + '</small></li>').join('') + '</ul>';
+}
+function selectChar(el){
+  document.querySelectorAll('.char-row').forEach(r => r.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('charDetail').innerHTML = renderChar(el.dataset.char);
+}
+function enrichChar(){
+  document.getElementById('charDetail').innerHTML = renderChar('su');
+}
+enrichChar();
+
+/* ---------- detail drawer ---------- */
+const SETTINGS = {
+  sanshi: {
+    kind:'设定卡 · 规则', title:'三重九阶', tags:['修炼体系','核心规则','神 / 体 / 气'],
+    summary:'三元修炼体系：神（吸收速度与质量）、体（容量上限）、气（积累与战力）。',
+    body:[
+      '三重指神、体、气三条修炼线；九阶是每一重都要走过的九个阶段。',
+      '阶位：一阶感知、二阶内转、三阶筑体、四阶外放、五阶凝形、六阶御物、七阶场域、八阶法域、九阶天域。',
+      '每次破阶都要三者同步，否则会出现容量不足或反噬。'
+    ],
+    relations:['觉醒石','双界契合度','苏木','初渡台'],
+    source:'设定/01-宇宙体系/04-生命意识血脉与力量尺度.md · 第 3 段',
+    confidence:'0.96', chapters:['第 1 章','第 3 章','第 12 章'],
+    history:[['v3','2026-12-24','补充“三系协同”说明'],['v2','2026-12-20','统一六阶年份口径'],['v1','2026-12-01','初版']]
+  },
+  juexing: {
+    kind:'设定卡 · 规则', title:'觉醒石', tags:['血脉判定','纹数','光色'],
+    summary:'纹数一至九纹，光色决定血脉等级，两者共同用于判定觉醒者天赋。',
+    body:[
+      '纹数：一纹至九纹。',
+      '光色等级：灰白 < 青 < 金 < 红 < 亮黑 = 亮白 < 七彩 < 九彩 < 混沌色。',
+      '九纹混沌色极其罕见，苏木觉醒时即是此色，碑录无载。'
+    ],
+    relations:['三重九阶','苏木','初渡台'],
+    source:'设定/01-宇宙体系/04-生命意识血脉与力量尺度.md · 第 6 段',
+    confidence:'0.94', chapters:['第 1 章'],
+    history:[['v2','2026-12-20','补充光色等级顺序'],['v1','2026-12-01','初版']]
+  },
+  shuangjie: {
+    kind:'设定卡 · 规则', title:'双界契合度', tags:['两界关系','通道','世界规则'],
+    summary:'蓝星与澄岚两界相互影响的程度，决定通道开启与维持的代价。',
+    body:[
+      '契合度越高，两界重合带来的灾害越明显；通道关闭后契合度会缓慢回落。',
+      '跨层通道的时间流速按 1:1 处理。',
+      '相关概念：界蚀之劫、归一计划。'
+    ],
+    relations:['界蚀之劫','澄岚大陆','归墟'],
+    source:'设定/01-宇宙体系/03-跨层通道时间与灾害.md · 第 2 段',
+    confidence:'0.9', chapters:['第 2 章'],
+    history:[['v2','2026-12-22','术语统一：两界重合度 → 双界契合度'],['v1','2026-12-01','初版']]
+  },
+  chudu: {
+    kind:'设定卡 · 地理', title:'初渡台', tags:['初渡六区','试炼场','主线场景'],
+    summary:'初渡六区的试炼场，进入需要认证。台后由灰袍人主持流程。',
+    body:[
+      '位于初渡六区南侧，青石阶逐级抬升，台前可容纳数百人围观。',
+      '试炼规则：将觉醒石置于台心，亮起纹路即视为通过初阶认证。',
+      '苏木在这里完成了第一次公开试炼，也是他第一次暴露九纹混沌色。'
+    ],
+    relations:['初渡六区','觉醒石','苏木','顾衡'],
+    source:'第一部独立设定/02-澄岚大陆/03-初渡台试炼遗址与危险谱系.md · 第 1 段',
+    confidence:'0.92', chapters:['第 3 章','第 3 章'],
+    history:[['v2','2026-12-18','补充试炼流程'],['v1','2026-12-01','初版']]
+  },
+  taichu: {
+    kind:'设定卡 · 物品', title:'太初晶', tags:['器灵','血脉共鸣','归墟构造'],
+    summary:'器灵沉睡的载体，能与血脉共鸣，来历与归墟构造相关。',
+    body:[
+      '太初晶内部有独立的意识空间，器灵在其中沉睡。',
+      '器灵在沉寂期恢复后主动置于可被发现之处，因此才会被苏木遇到。',
+      '与主子血脉共振时，器灵方能发挥完整能力。'
+    ],
+    relations:['器灵','归墟','苏木'],
+    source:'系列总设定/01-宇宙体系/05-界晶太初晶与器灵完整来历.md · 第 2 段',
+    confidence:'0.89', chapters:['第 4 章'],
+    history:[['v2','2026-12-19','补充“主动置于可发现处”说明'],['v1','2026-12-01','初版']]
+  },
+  shanggu: {
+    kind:'设定卡 · 势力', title:'上古遗族', tags:['地球旧族','主线势力','利益集团'],
+    summary:'想重新掌回地球的旧族，对新觉醒血脉既有拉拢也有打压。',
+    body:[
+      '上古遗族内部并非铁板一块：有人想利用苏木，有人想害他，也有人想依附他。',
+      '他们看重的是苏木体内主宰血脉的价值。',
+      '与郑崇等当地利益集团有明暗往来。'
+    ],
+    relations:['苏木','郑崇','顾衡'],
+    source:'第一部独立设定/03-人物与案件/04-伙伴盟友与地方势力.md · 第 4 段',
+    confidence:'0.87', chapters:['第 1 章','第 5 章'],
+    history:[['v2','2026-12-21','补充内部分化'],['v1','2026-12-01','初版']]
+  }
+};
+
+const FS_DETAILS = {
+  fs_001: { content:'九纹混沌色，碑录无载', planted:'第 1 章', planned:'第 20 章', status:'未收', statusClass:'amber', related:'苏木 · 觉醒石', evidence:'第 1 章 · 第 3 段', confidence:'0.95', note:'苏木觉醒时出现，碑录没有对应记载。计划在第 20 章揭示其含义及其与主宰血脉的关系。' },
+  fs_002: { content:'台下的灰袍人', planted:'第 3 章', planned:'第 12 章', status:'未收', statusClass:'amber', related:'顾衡', evidence:'第 3 章 · 末段', confidence:'0.86', note:'初渡台流程由灰袍人主持，身份暂未点明。计划在第 12 章揭示他与顾曜的关联。' },
+  fs_003: { content:'顾衡手腕的旧伤', planted:'第 2 章', planned:'第 8 章', status:'未收', statusClass:'amber', related:'顾衡', evidence:'第 2 章 · 第 5 段', confidence:'0.81', note:'顾衡手腕有一道旧伤，被他刻意遮住。计划在第 8 章与高等能量研究联系上。' },
+  fs_004: { content:'小姨留下的铁盒', planted:'第 2 章', planned:'第 3 章', status:'已收', statusClass:'green', related:'苏木 · 苏小姨', evidence:'第 2 章 · 末段', confidence:'0.92', note:'铁盒里有父母留下的物件，是追查父母之死的第一条线索。第 3 章回收。' },
+  fs_005: { content:'郑崇的账本', planted:'第 1 章', planned:'第 30 章（延后）', status:'延后', statusClass:'gray', related:'郑崇', evidence:'第 1 章 · 第 7 段', confidence:'0.78', note:'账本里记着地方利益集团与上古遗族的交易。回收计划从第 15 章延后到第 30 章。' }
+};
+
+function chipsHTML(arr){ return arr.map(t => '<span class="chip b">' + t + '</span>').join(''); }
+function showDrawer(kind, title, html){
+  document.getElementById('drawerKind').textContent = kind;
+  document.getElementById('drawerTitle').textContent = title;
+  document.getElementById('drawerBody').innerHTML = html;
+  document.getElementById('drawerBackdrop').classList.add('open');
+  const d = document.getElementById('drawer');
+  d.classList.add('open');
+  d.setAttribute('aria-hidden', 'false');
+  document.getElementById('drawerBody').scrollTop = 0;
+}
+function closeDrawer(){
+  document.getElementById('drawerBackdrop').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawer').setAttribute('aria-hidden', 'true');
+}
+function openSettingDrawer(id){
+  const s = SETTINGS[id]; if (!s) return;
+  const html =
+    '<div class="chips">' + chipsHTML(s.tags) + '</div>' +
+    '<p class="drawer-summary">' + s.summary + '</p>' +
+    '<h4>详细设定</h4>' + s.body.map(p => '<p>' + p + '</p>').join('') +
+    '<h4>关联</h4><div class="chips">' + s.relations.map(r => '<span class="chip">' + r + '</span>').join('') + '</div>' +
+    '<h4>来源与元信息</h4>' +
+    '<div class="drawer-meta">' +
+      '<div><span class="k">来源</span><span class="v">' + s.source + '</span></div>' +
+      '<div><span class="k">置信度</span><span class="v">' + s.confidence + '</span></div>' +
+      '<div><span class="k">涉及章节</span><span class="v">' + s.chapters.join(' · ') + '</span></div>' +
+    '</div>' +
+    '<h4>版本历史</h4><ul class="timeline">' + s.history.map(([v,d,n]) => '<li><b>' + v + ' · ' + d + '</b><small>' + n + '</small></li>').join('') + '</ul>';
+  showDrawer(s.kind, s.title, html);
+}
+function openCharDrawer(key){
+  const c = CHARS[key]; if (!c) return;
+  const html =
+    '<div class="chips">' + chipsHTML(c.tags) + '</div>' +
+    '<p class="drawer-summary">' + c.summary + '</p>' +
+    '<h4>当前状态（第 3 章快照）</h4><dl class="kv">' + c.kv.map(([k,v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl>' +
+    '<h4>成长弧</h4><p>' + c.arc + '</p>' +
+    '<h4>状态历史</h4><ul class="timeline">' + c.history.map(([ch,state,note]) => '<li><b>' + ch + ' · ' + state + '</b><small>' + note + '</small></li>').join('') + '</ul>' +
+    '<h4>来源与元信息</h4><div class="drawer-meta">' +
+      '<div><span class="k">来源</span><span class="v">' + c.source + '</span></div>' +
+      '<div><span class="k">置信度</span><span class="v">' + c.confidence + '</span></div>' +
+    '</div>';
+  showDrawer('人物卡', c.name, html);
+}
+function openFsDrawer(id){
+  const f = FS_DETAILS[id]; if (!f) return;
+  const html =
+    '<div class="chips"><span class="pill ' + f.statusClass + '">' + f.status + '</span></div>' +
+    '<h4>伏笔内容</h4><p class="drawer-summary">' + f.content + '</p>' +
+    '<h4>回收说明</h4><p>' + f.note + '</p>' +
+    '<div class="drawer-meta">' +
+      '<div><span class="k">埋设章</span><span class="v">' + f.planted + '</span></div>' +
+      '<div><span class="k">计划回收</span><span class="v">' + f.planned + '</span></div>' +
+      '<div><span class="k">关联</span><span class="v">' + f.related + '</span></div>' +
+      '<div><span class="k">证据</span><span class="v">' + f.evidence + '</span></div>' +
+      '<div><span class="k">置信度</span><span class="v">' + f.confidence + '</span></div>' +
+    '</div>';
+  showDrawer('伏笔账本', '伏笔 · ' + id, html);
+}
+
+/* ---------- foreshadow filter ---------- */
+function fsFilter(btn, status){
+  document.querySelectorAll('[data-fsfilter]').forEach(b => b.classList.toggle('active', b === btn));
+  document.querySelectorAll('#fsBody tr').forEach(tr => {
+    tr.style.display = (status === 'all' || tr.dataset.fs === status) ? '' : 'none';
+  });
+}
+
+/* ---------- import wizard ---------- */
+let importStep = 1;
+function importGo(step){
+  importStep = step;
+  document.querySelectorAll('.import-step').forEach(s => s.classList.toggle('active', s.id === 'imp-step-' + step));
+  document.querySelectorAll('.step').forEach(s => {
+    const n = Number(s.dataset.step);
+    s.classList.toggle('active', n === step);
+    s.classList.toggle('done', n < step);
+  });
+  if (step === 2) startParse();
+}
+let parseTimer;
+function startParse(){
+  const bar = document.getElementById('parseBar');
+  const btn = document.getElementById('parseDone');
+  bar.style.width = '10%'; btn.disabled = true;
+  clearInterval(parseTimer);
+  let w = 10;
+  parseTimer = setInterval(() => {
+    w = Math.min(w + 12, 100);
+    bar.style.width = w + '%';
+    if (w >= 100) {
+      clearInterval(parseTimer);
+      btn.disabled = false;
+      document.getElementById('parseHint').textContent = '解析完成：36 条可入库，1 条冲突。';
+    }
+  }, 140);
+}
+function confirmRow(btn){
+  btn.textContent = '已确认';
+  btn.disabled = true;
+  btn.classList.add('soft');
+}
+
+/* ---------- onboarding guide ---------- */
+function closeGuide(){
+  document.getElementById('guideModal').classList.remove('open');
+  try { localStorage.setItem('mz_guide_seen', '1'); } catch(e) {}
+}
+function initGuide(){
+  try { if (localStorage.getItem('mz_guide_seen') === '1') return; } catch(e) {}
+  document.getElementById('guideModal').classList.add('open');
+}
+initGuide();
+initOutline();
+
+/* Esc closes modals & drawer */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => {
+      m.classList.remove('open'); m.setAttribute('aria-hidden', 'true');
+    });
+    closeDrawer();
+  }
+});
+</script>
+</body>
+</html>
